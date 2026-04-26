@@ -777,6 +777,10 @@ class MainUi(PyQt6.QtWidgets.QMainWindow, base_ui.WidgetUI, base_ui.Communicatio
                 "and GUI are up to date if you encounter errors.")
             )
             msg.exec()
+        # Check for updates and show button in serial UI
+        if hasattr(self, 'serialchooser') and self.serialchooser:
+            # Schedule the check for updates after a short delay to ensure UI is ready
+            PyQt6.QtCore.QTimer.singleShot(100, self.serialchooser.check_for_updates)
 
         if self.profile_ui.get_global_setting("donotnotify_updates",False):
             return
