@@ -1,14 +1,16 @@
+import math
 from PyQt6.QtWidgets import QMessageBox,QVBoxLayout,QGroupBox,QComboBox,QLabel,QApplication,QDialog,QTextEdit,QPushButton
 from helper import res_path,classlistToIds,updateListComboBox,qtBlockAndCall
 from PyQt6.QtCore import QTime, QTimer
 from PyQt6.QtCore import Qt,QMargins
-from PyQt6.QtGui import QColor
+from PyQt6.QtGui import QColor, QPalette
 import main
 from base_ui import WidgetUI
 from optionsdialog import OptionsDialog,OptionsDialogGroupBox
 
-from PyQt6.QtCharts import QChart, QChartView, QLineSeries, QValueAxis, QBarSeries, QBarSet
+from PyQt6.QtCharts import QChart, QChartView, QLineSeries, QValueAxis
 from base_ui import CommunicationHandler
+from cogging_polar_widget import CoggingPolarWidget, parse_cogging_table
 
 
 ext_notice = """External encoder forwards the encoder
@@ -35,8 +37,12 @@ class TMC4671Ui(WidgetUI,CommunicationHandler):
         self.axis = unique
 
         self.anti_coggingEnable = False
-        self.cogging_data = [0] * 128
-        self.cogging_data_received = [False] * 128
+        self.cogging_lead_us = 0
+        self.cogging_harmonics = []
+        self.cogging_scale = 1.0
+        self.axis_cpr = -1
+        self.current_angle_rad = None
+        self.last_live_cogging = None
         self.cogging_supported = False
         self.cogging_dialog = None
         self.cogging_text = ""
@@ -143,38 +149,23 @@ class TMC4671Ui(WidgetUI,CommunicationHandler):
             ax.setLabelsBrush(QApplication.instance().palette().text())
  
 
-        # Cogging Chart setup
-        self.chart_cogging = QChart()
-        self.chart_cogging.setBackgroundRoundness(5)
-        self.chart_cogging.setMargins(QMargins(0,0,0,0))
-        self.chart_cogging_Xaxis = QValueAxis(self.chart_cogging)
-        self.chart_cogging_Xaxis.setGridLineColor(QColor(QApplication.instance().palette().dark().color().red(),QApplication.instance().palette().dark().color().green(),QApplication.instance().palette().dark().color().blue(),128))
-        self.chart_cogging.addAxis(self.chart_cogging_Xaxis,Qt.AlignmentFlag.AlignBottom)
+        # Cogging Polar Chart setup (replace placeholder widget from .ui)
+        idx = self.gridLayout_4.indexOf(self.graphWidget_Cogging)
+        row, col, rowSpan, colSpan = self.gridLayout_4.getItemPosition(idx)
+        self.graphWidget_Cogging.deleteLater()
+        self.graphWidget_Cogging = CoggingPolarWidget(self)
+        self.gridLayout_4.addWidget(self.graphWidget_Cogging, row, col, rowSpan, colSpan)
 
-        self.chart_cogging_Yaxis = QValueAxis(self.chart_cogging)
-        self.chart_cogging_Yaxis.setGridLineColor(QColor(QApplication.instance().palette().dark().color().red(),QApplication.instance().palette().dark().color().green(),QApplication.instance().palette().dark().color().blue(),64))
-        self.chart_cogging.setBackgroundBrush(QApplication.instance().palette().window())
-        
-        self.chart_cogging.addAxis(self.chart_cogging_Yaxis,Qt.AlignmentFlag.AlignLeft)
-        
-        self.bar_set_cogging = QBarSet("Harmonics")
-        self.bar_series_cogging = QBarSeries()
-        self.bar_series_cogging.append(self.bar_set_cogging)
-
-        self.chart_cogging.addSeries(self.bar_series_cogging)
-        self.bar_set_cogging.setColor(QColor("cornflowerblue"))
-        self.bar_series_cogging.attachAxis(self.chart_cogging_Yaxis)
-        self.bar_series_cogging.attachAxis(self.chart_cogging_Xaxis)
-
-        self.chart_cogging_Xaxis.setRange(1, 128)
-        self.chart_cogging_Yaxis.setMin(0)
-        self.chart_cogging_Yaxis.setMax(10)
-        self.graphWidget_Cogging.setRubberBand(QChartView.RubberBand.VerticalRubberBand)
-        self.graphWidget_Cogging.setChart(self.chart_cogging)
-
-        self.chart_cogging.legend().setLabelBrush(QApplication.instance().palette().text())
-        for ax in self.chart_cogging.axes():
-            ax.setLabelsBrush(QApplication.instance().palette().text())
+        self.graphWidget_Cogging.set_speeds(
+            self.spinBox_coggLowRpm.value(),
+            self.spinBox_coggHighRpm.value(),
+        )
+        self.spinBox_coggLowRpm.valueChanged.connect(self.updateCoggingSpeedSettings)
+        self.spinBox_coggHighRpm.valueChanged.connect(self.updateCoggingSpeedSettings)
+        self.checkBox_coggLowSpeed.toggled.connect(self.updateCoggingCurveVisibility)
+        self.checkBox_coggHighSpeed.toggled.connect(self.updateCoggingCurveVisibility)
+        self._styleCoggingLegend()
+        self.updateCoggingInfoPanel()
 
 
         self.checkBox_advancedpid.stateChanged.connect(self.advancedPidChanged)
@@ -247,6 +238,8 @@ class TMC4671Ui(WidgetUI,CommunicationHandler):
         self.register_callback("tmc","calibrateCogging",self.coggingDetectionMsg,self.axis,str)
         self.register_callback("tmc","cogging",self.anticoggingStatus,self.axis,int,typechar='?')
         self.register_callback("tmc","coggingScale",self.coggingScaleCb,self.axis,int)
+        self.register_callback("axis","pos",self.updateAxisPos,self.axis,int)
+        self.register_callback("axis","cpr",self.updateAxisCpr,self.axis,int)
         
         self.checkBox_combineEncoders.stateChanged.connect(self.extEncoderChanged)
 
@@ -276,6 +269,7 @@ class TMC4671Ui(WidgetUI,CommunicationHandler):
         
     def anticoggingStatus(self, data):
         self.anti_coggingEnable = (data == 1)
+        self.graphWidget_Cogging.set_live_cogging(self.last_live_cogging, self.anti_coggingEnable)
         self.updateMotorUI()
 
     def motorselChanged(self, val):
@@ -401,6 +395,10 @@ class TMC4671Ui(WidgetUI,CommunicationHandler):
                 else:
                     cogging_val = 100 * cogging / 0x7fff
                 self.lines_Cogging.append(self.chartLastX, cogging_val)
+                self.last_live_cogging = cogging_val
+                self.graphWidget_Cogging.set_live_cogging(cogging_val, self.anti_coggingEnable)
+                if self.tabWidget.currentWidget() == self.tab_6:
+                    self.updateCoggingLiveLabels()
             
             if(self.lines_Amps.count() > self.max_datapoints):
                 self.lines_Amps.remove(0)
@@ -422,35 +420,13 @@ class TMC4671Ui(WidgetUI,CommunicationHandler):
         except Exception as e:
             self.main.log("TMC update error: " + str(e))
 
-    def updateCogging(self,data):
+    def updateCogging(self, data):
         try:
-            if "data" in data:
-                # Correctly parse the "item:X,data:(Y,Z,...)" format
-                item_str, data_str = data.split(',', 1)
-                start_index = int(item_str.split(':')[1])
-                
-                # Extract the numbers from within the parentheses
-                values_str = data_str.split('(')[1].split(')')[0]
-                points = [float(p) for p in values_str.split(',') if p]
-
-                for i, p in enumerate(points):
-                    if start_index + i < len(self.cogging_data):
-                        self.cogging_data[start_index + i] = p
-                        self.cogging_data_received[start_index + i] = True
-                
-                # Redraw the entire graph with the updated data
-                self.bar_set_cogging.remove(0, self.bar_set_cogging.count())
-                # Add a dummy zero at index 0 so that harmonics 1-128 align with X axis values 1-128
-                self.bar_set_cogging.append(0.0)
-                self.bar_set_cogging.append(self.cogging_data)
-
-                self.chart_cogging_Xaxis.setRange(1, 128)
-                
-                valid_data = [p for i, p in enumerate(self.cogging_data) if self.cogging_data_received[i]]
-                if valid_data:
-                    self.chart_cogging_Yaxis.setMax(max(10, max(valid_data)))
-                    self.chart_cogging_Yaxis.setMin(0)
-
+            lead_us, harmonics = parse_cogging_table(str(data))
+            self.cogging_lead_us = lead_us
+            self.cogging_harmonics = harmonics
+            self.graphWidget_Cogging.set_model(lead_us, harmonics)
+            self.updateCoggingInfoPanel()
         except Exception as e:
             self.main.log("TMC cogging update error: " + str(e))
 
@@ -490,6 +466,11 @@ class TMC4671Ui(WidgetUI,CommunicationHandler):
 
     def updateTimer(self):
         self.send_command("tmc","acttrq",self.axis)
+        if self.tabWidget.currentWidget() == self.tab_6:
+            if self.axis_cpr > 0 or self.spinBox_cpr.value() > 0:
+                self.send_command("axis","pos",self.axis)
+            if self.axis_cpr == -1:
+                self.send_command("axis","cpr",self.axis)
         
         
     def updateStatus(self):
@@ -752,35 +733,145 @@ class TMC4671Ui(WidgetUI,CommunicationHandler):
         # Automatically reload the cogging table when its tab is selected
         if self.tabWidget.widget(index) == self.tab_6:
             self.reloadCoggingTable()
+            if self.axis_cpr == -1:
+                self.send_command("axis", "cpr", self.axis)
+
+    def _styleCoggingLegend(self):
+        dark = self.palette().color(QPalette.ColorRole.Window).lightness() < 128
+        low_hex = "#38bdf8" if dark else "#2563eb"
+        high_hex = "#fb923c" if dark else "#ea580c"
+        live_hex = "#34d399" if dark else "#10b981"
+        self.checkBox_coggLowSpeed.setStyleSheet(f"QCheckBox {{ color: {low_hex}; font-weight: 600; }}")
+        self.checkBox_coggHighSpeed.setStyleSheet(f"QCheckBox {{ color: {high_hex}; font-weight: 600; }}")
+        self.label_coggLiveTorque.setStyleSheet(f"QLabel {{ color: {live_hex}; font-weight: 600; }}")
+        self.label_coggCalcTorque.setStyleSheet(f"QLabel {{ color: {low_hex}; }}")
+
+    def updateCoggingSpeedSettings(self):
+        self.graphWidget_Cogging.set_speeds(
+            self.spinBox_coggLowRpm.value(),
+            self.spinBox_coggHighRpm.value(),
+        )
+        self.updateCoggingInfoPanel()
+
+    def updateCoggingCurveVisibility(self):
+        self.graphWidget_Cogging.set_curve_visibility(
+            self.checkBox_coggLowSpeed.isChecked(),
+            self.checkBox_coggHighSpeed.isChecked(),
+        )
+
+    def updateAxisCpr(self, val):
+        if val > 0:
+            self.axis_cpr = val
+
+    def updateAxisPos(self, val):
+        cpr = self.axis_cpr if self.axis_cpr > 0 else self.spinBox_cpr.value()
+        if cpr > 0:
+            angle_rad = ((val / cpr) * 2.0 * math.pi) % (2.0 * math.pi)
+            self.current_angle_rad = angle_rad
+            self.graphWidget_Cogging.set_current_position(angle_rad)
+            if self.tabWidget.currentWidget() == self.tab_6:
+                self.updateCoggingLiveLabels()
+
+    def _formatCoggingTorque(self, val, unit, signed=False):
+        abs_v = abs(val)
+        if unit == "A":
+            prec = 3 if abs_v < 1.0 else 2
+        else:
+            prec = 2 if abs_v < 10.0 else 1
+        fmt = f"{{:+.{prec}f}} {{}}" if signed else f"{{:.{prec}f}} {{}}"
+        return fmt.format(val, unit)
+
+    def updateCoggingInfoPanel(self):
+        m = self.graphWidget_Cogging.get_metrics()
+        unit = m["unit"]
+        count = m["harmonic_count"]
+        self.label_coggHarmonics.setText(f"{count} / 20")
+        self.label_coggLeadUs.setText(f"{m['lead_us']} µs")
+
+        if count > 0:
+            sorted_harms = sorted(self.cogging_harmonics, key=lambda h: h.order)
+            tip_lines = [self.tr("Active harmonics (sorted by order):")]
+            for h in sorted_harms:
+                tip_lines.append(
+                    f"k={h.order}: A₀={h.a0:.1f} Iq, φ₀={h.phase_rad:+.3f} rad, ΔA={h.speed_delta:+d}"
+                )
+            self.label_coggHarmonics.setToolTip("\n".join(tip_lines))
+            self.label_coggLowP2p.setText(self._formatCoggingTorque(m["low_p2p"], unit))
+            self.label_coggHighP2p.setText(self._formatCoggingTorque(m["high_p2p"], unit))
+            atten = m["attenuation_pct"]
+            if m["low_p2p"] > 1e-9:
+                self.label_coggDamping.setText(f"{-atten:+.1f}%")
+            else:
+                self.label_coggDamping.setText("0.0%")
+        else:
+            self.label_coggHarmonics.setToolTip("")
+            self.label_coggLowP2p.setText("—")
+            self.label_coggHighP2p.setText("—")
+            self.label_coggDamping.setText("—")
+
+        self.updateCoggingLiveLabels(metrics=m)
+
+    def updateCoggingLiveLabels(self, metrics=None):
+        if metrics is None:
+            metrics = self.graphWidget_Cogging.get_metrics()
+        unit = metrics["unit"]
+        if self.current_angle_rad is not None:
+            self.label_coggAngle.setText(f"{math.degrees(self.current_angle_rad):.1f}°")
+        else:
+            self.label_coggAngle.setText("—°")
+
+        if metrics["calc_low"] is not None:
+            self.label_coggCalcTorque.setText(
+                self._formatCoggingTorque(metrics["calc_low"], unit, signed=True)
+            )
+        else:
+            self.label_coggCalcTorque.setText("—")
+
+        if self.last_live_cogging is not None:
+            self.label_coggLiveTorque.setText(
+                self._formatCoggingTorque(self.last_live_cogging, unit, signed=True)
+            )
+        else:
+            self.label_coggLiveTorque.setText("—")
 
     def clearCoggingGraph(self):
-        self.bar_set_cogging.remove(0, self.bar_set_cogging.count())
-        self.cogging_data = [0] * 128
-        self.cogging_data_received = [False] * 128
-        # Reset axes to default values
-        self.chart_cogging_Yaxis.setMin(0)
-        self.chart_cogging_Yaxis.setMax(10)
+        self.cogging_lead_us = 0
+        self.cogging_harmonics = []
+        self.graphWidget_Cogging.clear_model()
+        self.updateCoggingInfoPanel()
 
     def resetCoggingTable(self):
         self.send_value("tmc", "coggingTable", 0, instance=self.axis)
         self.clearCoggingGraph()
+        self.send_command("tmc", "cogging", self.axis, '?')
 
     def reloadCoggingTable(self):
         self.clearCoggingGraph()
         self.send_command("tmc", "coggingTable", self.axis, '?')
 
     def coggingScaleChanged(self, val):
-        qtBlockAndCall(self.doubleSpinBox_coggScale, self.doubleSpinBox_coggScale.setValue, val / 10000.0)
+        scale = val / 10000.0
+        self.cogging_scale = scale
+        qtBlockAndCall(self.doubleSpinBox_coggScale, self.doubleSpinBox_coggScale.setValue, scale)
+        self.graphWidget_Cogging.set_scale(scale)
+        self.updateCoggingInfoPanel()
         self.send_value("tmc", "coggingScale", val=val, instance=self.axis)
 
     def coggingSpinBoxChanged(self, val):
+        self.cogging_scale = val
         slider_val = int(round(val * 10000.0))
         qtBlockAndCall(self.horizontalSlider_coggmag, self.horizontalSlider_coggmag.setValue, slider_val)
+        self.graphWidget_Cogging.set_scale(val)
+        self.updateCoggingInfoPanel()
         self.send_value("tmc", "coggingScale", val=slider_val, instance=self.axis)
 
     def coggingScaleCb(self, val):
+        scale = val / 10000.0
+        self.cogging_scale = scale
         qtBlockAndCall(self.horizontalSlider_coggmag, self.horizontalSlider_coggmag.setValue, val)
-        qtBlockAndCall(self.doubleSpinBox_coggScale, self.doubleSpinBox_coggScale.setValue, val / 10000.0)
+        qtBlockAndCall(self.doubleSpinBox_coggScale, self.doubleSpinBox_coggScale.setValue, scale)
+        self.graphWidget_Cogging.set_scale(scale)
+        self.updateCoggingInfoPanel()
 
     def getMotor(self):
         commands=["mtype","poles","encsrc","cpr","abnindex","abnpol","combineEncoder","invertForce","fluxbrake","calibrated"]
@@ -799,6 +890,8 @@ class TMC4671Ui(WidgetUI,CommunicationHandler):
         self.doubleSpinBox_fluxoffset.setMaximum(round((0x7fff*x) / 3))
         if(x != self.adc_to_amps):
             self.adc_to_amps = x
+            self.graphWidget_Cogging.set_unit_conversion(x)
+            self.updateCoggingInfoPanel()
             if(x > 0):
                 self.chartYaxis_Amps.setMax(round((0x7fff*x) / 10))
 
