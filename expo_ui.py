@@ -80,7 +80,7 @@ class ExpoTuneUI(base_ui.WidgetUI, base_ui.CommunicationHandler):
         self.chart_x_axis.setMin(-1)
         self.chart_x_axis.setMax(1)
         self.chart_x_axis.setLabelsFont(font)
-        self.chart_x_axis.setTitleText("Input")
+        self.chart_x_axis.setTitleText(self.tr("Input"))
         self.chart_x_axis.setGridLineColor(
             PyQt6.QtGui.QColor(
                 PyQt6.QtWidgets.QApplication.instance().palette().dark().color().red(),
@@ -95,7 +95,7 @@ class ExpoTuneUI(base_ui.WidgetUI, base_ui.CommunicationHandler):
         self.chart_y_axis.setLabelsFont(font)
         self.chart_y_axis.setMin(-1)
         self.chart_y_axis.setMax(1)
-        self.chart_y_axis.setTitleText("Output")
+        self.chart_y_axis.setTitleText(self.tr("Output"))
         self.chart_y_axis.setGridLineColor(
             PyQt6.QtGui.QColor(
                 PyQt6.QtWidgets.QApplication.instance().palette().dark().color().red(),
@@ -155,7 +155,7 @@ class ExpoTuneDialog(PyQt6.QtWidgets.QDialog):
         self.layout.setContentsMargins(0, 0, 0, 0)
         self.layout.addWidget(self.expo_ui)
         self.setLayout(self.layout)
-        self.setWindowTitle("Expo curve tuning")
+        self.setWindowTitle(self.tr("Expo curve tuning"))
         self.setModal(True)
 
         self.enabled = False

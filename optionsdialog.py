@@ -3,6 +3,7 @@ from PyQt6.QtWidgets import QDialog
 from PyQt6.QtWidgets import QWidget,QGroupBox
 from PyQt6.QtWidgets import QMessageBox,QVBoxLayout,QCheckBox,QButtonGroup,QPushButton,QLabel,QSpinBox,QComboBox
 from PyQt6 import uic
+from PyQt6.QtCore import QCoreApplication
 import main
 from helper import res_path,classlistToIds
 
@@ -23,11 +24,12 @@ class OptionsDialog(QDialog):
         self.conf_ui.initUI()
         self.layout.addWidget(self.conf_ui)
 
-        okbtn = QPushButton("OK")
+        # Explicit context: self.tr() would use the name of the subclass
+        okbtn = QPushButton(QCoreApplication.translate("OptionsDialog","OK"))
         okbtn.clicked.connect(self.ok)
-        cancelButton = QPushButton("Cancel")
+        cancelButton = QPushButton(QCoreApplication.translate("OptionsDialog","Cancel"))
         cancelButton.clicked.connect(self.reject)
-        applyButton = QPushButton("Apply")
+        applyButton = QPushButton(QCoreApplication.translate("OptionsDialog","Apply"))
         applyButton.clicked.connect(self.apply)
 
         btnGroup = QDialogButtonBox()
@@ -64,7 +66,7 @@ class OptionsDialog(QDialog):
             self.conf_ui.readValues()
             self.conf_ui.onshown()
         except Exception as e:
-            self.main.log("Error getting info")
+            self.main.log(QCoreApplication.translate("OptionsDialog","Error getting info"))
             print(e)
         return super().exec()
 
@@ -80,7 +82,7 @@ class OptionsDialogGroupBox(QGroupBox):
 
     def initUI(self):
         vbox = QVBoxLayout()
-        vbox.addWidget(QLabel("Error. No dialog for\n" + self.name))
+        vbox.addWidget(QLabel(QCoreApplication.translate("OptionsDialog","Error. No dialog for\n") + self.name))
         self.setLayout(vbox)
  
     def apply(self):

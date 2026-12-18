@@ -137,9 +137,9 @@ class UpdateBrowser(PyQt6.QtWidgets.QDialog):
         self.listWidget_release.clear()
         for r in releases:
             if r.get("name",None):
-                name = f"{r.get('tag_name','No tag')} ({r.get('name')})"
+                name = f"{r.get('tag_name',self.tr('No tag'))} ({r.get('name')})"
             else:
-                name = f"{r.get('tag_name','No tag')}"
+                name = f"{r.get('tag_name',self.tr('No tag'))}"
             item = QListWidgetItem(name)
             if r.get("prerelease",False):
                 item.setBackground(QColor('#ffb810'))
@@ -186,14 +186,14 @@ class UpdateBrowser(PyQt6.QtWidgets.QDialog):
         self.label_releaseUrl.setText(f"<a href=\"{release['html_url']}\">{release['html_url']}</a>")
         self.fill_files(release)
         publishtime = GithubRelease.get_time(release)
-        infotext = f"Date: {publishtime}"
+        infotext = self.tr("Date: {}").format(publishtime)
         self.label_releaseInfo.setText(infotext)
 
     def file_changed(self,current : QListWidgetItem,old : QListWidgetItem):
         if not current:
             return
         url = current.data(Qt.ItemDataRole.UserRole)
-        self.label_fileUrl.setText(f"<a href=\"{url}\">Download</a>")
+        self.label_fileUrl.setText("<a href=\"{}\">{}</a>".format(url,self.tr("Download")))
 
 
 
@@ -202,7 +202,7 @@ class UpdateNotification(QDialog):
     def __init__(self,release,main,desc,curver,donotnotifysetting = None):
         self.main = main
         QDialog.__init__(self, main)
-        self.setWindowTitle("Update available")
+        self.setWindowTitle(self.tr("Update available"))
         self.vbox = QVBoxLayout()
         self.setLayout(self.vbox)
         self.infolabel = QLabel(desc)
@@ -210,11 +210,11 @@ class UpdateNotification(QDialog):
         self.infolabel.setTextFormat(Qt.TextFormat.RichText)
         self.vbox.addWidget(self.infolabel)
         if not release:
-            self.vbox.addWidget(QLabel("Error displaying release"))
+            self.vbox.addWidget(QLabel(self.tr("Error displaying release")))
             return
         self.releaseversion = release["tag_name"]
         url = release['html_url']
-        self.versionlabel = QLabel(f"New version: <a href=\"{url}\"> {self.releaseversion}</a>, Current version: {curver}")
+        self.versionlabel = QLabel(self.tr("New version: {}, Current version: {}").format(f"<a href=\"{url}\"> {self.releaseversion}</a>",curver))
         self.versionlabel.setOpenExternalLinks(True)
         self.versionlabel.setTextFormat(Qt.TextFormat.RichText)
         self.vbox.addWidget(self.versionlabel)
@@ -223,7 +223,7 @@ class UpdateNotification(QDialog):
         self.titlelabel.setOpenExternalLinks(True)
         self.vbox.addWidget(self.titlelabel)
 
-        self.updatebrowserbutton = QPushButton("Open update browser",self)
+        self.updatebrowserbutton = QPushButton(self.tr("Open update browser"),self)
         self.updatebrowserbutton.clicked.connect(self.open_updater)
         
         self.releasenotes = QTextBrowser(self)
@@ -232,7 +232,7 @@ class UpdateNotification(QDialog):
         self.vbox.addWidget(self.updatebrowserbutton)
 
         if donotnotifysetting:
-            self.donotnotify = QCheckBox("Notify about releases at startup",self)
+            self.donotnotify = QCheckBox(self.tr("Notify about releases at startup"),self)
             self.donotnotify.setChecked(not self.main.profile_ui.get_global_setting(donotnotifysetting,False))
             self.vbox.addWidget(self.donotnotify)
 

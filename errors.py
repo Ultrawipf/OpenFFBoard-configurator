@@ -19,7 +19,7 @@ class ErrorsModel(QAbstractTableModel):
         super(ErrorsModel, self).__init__()
         self.parent = parent
         self.errors = []
-        self.header = ["Code", "Level", "Info"]
+        self.header = [self.tr("Code"), self.tr("Level"), self.tr("Info")]
 
     def data(self, index, role):
         if role == Qt.ItemDataRole.DisplayRole:
@@ -79,7 +79,7 @@ class ErrorsDialog(QDialog):
         self.layout.setContentsMargins(0, 0, 0, 0)
         self.layout.addWidget(self.ui)
         self.setLayout(self.layout)
-        self.setWindowTitle("Errors")
+        self.setWindowTitle(self.tr("Errors"))
 
     def registerCallbacks(self):
         self.ui.registerCallbacks()
