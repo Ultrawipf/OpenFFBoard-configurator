@@ -4,14 +4,14 @@ from PyQt6.QtWidgets import QWidget
 from PyQt6.QtWidgets import QMessageBox,QVBoxLayout,QCheckBox,QButtonGroup 
 from PyQt6 import uic
 from helper import res_path,classlistToIds
-from PyQt6.QtCore import QTimer
+from PyQt6.QtCore import QTimer, QT_TR_NOOP
 import main
 from base_ui import WidgetUI
 from base_ui import CommunicationHandler
 import portconf_ui
 
 class RmdUI(WidgetUI,CommunicationHandler):
-    ERRORS = {"Stall" : 0x02,"Undervoltage" : 0x04, "Overvoltage" : 0x08,"Overcurrent" : 0x10, "Overpower" : 0x40,"Write err" : 0x80,"Overspeed" : 0x100,"Overtemperature": 0x10000,"Calibration error" : 0x2000}
+    ERRORS = {QT_TR_NOOP("Stall") : 0x02,QT_TR_NOOP("Undervoltage") : 0x04, QT_TR_NOOP("Overvoltage") : 0x08,QT_TR_NOOP("Overcurrent") : 0x10, QT_TR_NOOP("Overpower") : 0x40,QT_TR_NOOP("Write err") : 0x80,QT_TR_NOOP("Overspeed") : 0x100,QT_TR_NOOP("Overtemperature"): 0x10000,QT_TR_NOOP("Calibration error") : 0x2000}
     
 
     def __init__(self, main=None, unique=None):
@@ -63,18 +63,18 @@ class RmdUI(WidgetUI,CommunicationHandler):
 
     def voltageCb(self,v):
         if not self.activepos:
-            self.label_voltage.setText("Not available")
+            self.label_voltage.setText(self.tr("Not available"))
             return
         self.label_voltage.setText("{}V".format(v/10))
 
     def showErrors(self,codes):
         errs = []
         if(codes == 0):
-            errs = ["None"]
+            errs = [self.tr("None")]
 
         for name,i in (self.ERRORS.items()):
             if(codes & i != 0):
-                errs.append(name)
+                errs.append(self.tr(name))
         if len(errs) == 0:
             errs = [str(codes)]
         errString = "\n".join(errs)

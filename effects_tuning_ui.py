@@ -137,7 +137,7 @@ class AdvancedFFBTuneUI(base_ui.WidgetUI, base_ui.CommunicationHandler):
         self.timer.stop()
         self.remove_callbacks()
         self.send_commands("fx",["spring","damper","friction","inertia","frictionPctSpeedToRampup"],0)
-        self.log("FFB: closed tuning windows, click on save flash")
+        self.log(self.tr("FFB: closed tuning windows, click on save flash"))
         
         msg = PyQt6.QtWidgets.QMessageBox(self)
         msg.setIcon(PyQt6.QtWidgets.QMessageBox.Icon.Information)
@@ -269,10 +269,10 @@ class AdvancedFFBTuneUI(base_ui.WidgetUI, base_ui.CommunicationHandler):
         chart = self.draw_effect_conditional(
             -100,
             100,
-            "wheel range (%)",
+            self.tr("wheel range (%)"),
             -32767,
             32767,
-            "torque",
+            self.tr("torque"),
             300,
             self.graph_spring,
             color,
@@ -289,10 +289,10 @@ class AdvancedFFBTuneUI(base_ui.WidgetUI, base_ui.CommunicationHandler):
         chart = self.draw_effect_conditional(
             -30000,
             30000,
-            "acceleration (deg/s2)",
+            self.tr("acceleration (deg/s2)"),
             -32767,
             32767,
-            "torque",
+            self.tr("torque"),
             300,
             self.graph_inertia,
             color,
@@ -309,10 +309,10 @@ class AdvancedFFBTuneUI(base_ui.WidgetUI, base_ui.CommunicationHandler):
         chart = self.draw_effect_conditional(
             -300,
             300,
-            "speed (rpm)",
+            self.tr("speed (rpm)"),
             -300 * 360 / 60.0,
             300 * 360 / 60.0,
-            "torque",
+            self.tr("torque"),
             300,
             self.graph_damper,
             color,
@@ -329,10 +329,10 @@ class AdvancedFFBTuneUI(base_ui.WidgetUI, base_ui.CommunicationHandler):
         chart = self.draw_effect_conditional(
             -130,
             130,
-            "speed (rpm)",
+            self.tr("speed (rpm)"),
             -120 * 360 / 60.0,
             120 * 360 / 60.0,
-            "torque",
+            self.tr("torque"),
             300,
             self.graph_friction,
             color,
@@ -506,7 +506,7 @@ class AdvancedFFBTuneDialog(PyQt6.QtWidgets.QDialog):
         self.layout.setContentsMargins(0, 0, 0, 0)
         self.layout.addWidget(self.advanced_tweak_ui)
         self.setLayout(self.layout)
-        self.setWindowTitle("Advanced ffb tuning")
+        self.setWindowTitle(self.tr("Advanced ffb tuning"))
         self.setModal(True)
 
     def setEnabled(self, a0: bool) -> None:  # pylint: disable=unused-argument, invalid-name

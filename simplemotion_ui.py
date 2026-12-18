@@ -39,7 +39,7 @@ class SimplemotionUI(WidgetUI,CommunicationHandler):
 
     def stateCb(self,codes):
         if not codes:
-            self.label_state.setText("Not connected")
+            self.label_state.setText(self.tr("Not connected"))
             return
         states = []
 
@@ -65,9 +65,9 @@ class SimplemotionUI(WidgetUI,CommunicationHandler):
 
     def updateErrText(self):
         if self.crcerr == 0 and self.uarterr == 0:
-            self.label_comm_errors.setText("No communication errors")
+            self.label_comm_errors.setText(self.tr("No communication errors"))
             return
-        text = "Errors: "
+        text = self.tr("Errors: ")
         if self.crcerr:
             text+=f"CRC: {self.crcerr} "
         if self.uarterr:

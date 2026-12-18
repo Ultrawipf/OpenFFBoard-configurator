@@ -79,7 +79,7 @@ class CanRemoteUi(WidgetUI,CommunicationHandler):
             self.send_commands("main",["lsbtn","btntypes","lsain","aintypes","canidbtn","canidain"],0,'?')
             self.send_command("main","rate",0,'!') # get speed
         except:
-            self.main.log("Error initializing CAN remote tab")
+            self.main.log(self.tr("Error initializing CAN remote tab"))
             return False
         return True
 
@@ -96,11 +96,11 @@ class CanRemoteUi(WidgetUI,CommunicationHandler):
         try:
            self.send_commands("main",["avals","dvals"],0,'?')
         except:
-            self.main.log("Update error")
+            self.main.log(self.tr("Update error"))
 
     def avalsCb(self,vals):
         if not ":" in vals:
-            self.label_analogvals.setText("No analog values")
+            self.label_analogvals.setText(self.tr("No analog values"))
             return
     
         values = [[int(v) for v in line.split(":")] for line in vals.split("\n")]
@@ -109,12 +109,12 @@ class CanRemoteUi(WidgetUI,CommunicationHandler):
         else:
             text = f"{values[0][0]}"
         
-        self.label_analogvals.setText("Analog values:\n"+text)
+        self.label_analogvals.setText(self.tr("Analog values:")+"\n"+text)
 
 
     def dvalsCb(self,vals):
         if not ":" in vals:
-            self.label_analogvals.setText("No digital values")
+            self.label_analogvals.setText(self.tr("No digital values"))
             return
 
         values = [[int(v) for v in line.split(":")] for line in vals.split("\n")]
@@ -122,7 +122,7 @@ class CanRemoteUi(WidgetUI,CommunicationHandler):
             text = "\n".join([f"{i}:{value:b}" for value,i in values])
         else:
             text = f"{values[0][0]:b}"
-        self.label_digitalvals.setText("Digital values:\n"+text)
+        self.label_digitalvals.setText(self.tr("Digital values:")+"\n"+text)
 
 
   
@@ -162,7 +162,7 @@ class CanRemoteUi(WidgetUI,CommunicationHandler):
             self.send_command("main","lsbtn",0,'?')
             return
         if(types == None):
-            self.main.log("Error getting buttons")
+            self.main.log(self.tr("Error getting buttons"))
             return
         types = int(types)
         
@@ -214,7 +214,7 @@ class CanRemoteUi(WidgetUI,CommunicationHandler):
             return
         
         if(types == None):
-            self.main.log("Error getting analog")
+            self.main.log(self.tr("Error getting analog"))
             return
 
         types = int(types)

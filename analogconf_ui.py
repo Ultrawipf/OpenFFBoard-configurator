@@ -33,24 +33,24 @@ class AnalogProcessingOptions(QWidget,CommunicationHandler):
 
         if self.manual_tune:
             self.tune_list = []
-            self.tuneBox = QGroupBox("Manual limits")
+            self.tuneBox = QGroupBox(self.tr("Manual limits"))
             self.tuneBoxLayout = QGridLayout()
             self.tuneBox.setLayout(self.tuneBoxLayout)
             self.layout.addWidget(self.tuneBox)
 
         if self.values:
-            self.pgbBox = QGroupBox("Output values")
+            self.pgbBox = QGroupBox(self.tr("Output values"))
             self.pgbBoxLayout = QVBoxLayout()
             self.pgbBox.setLayout(self.pgbBoxLayout)
             self.layout.addWidget(self.pgbBox)
 
         if filter:
-            self.filterBox = QCheckBox("Lowpass filter")
+            self.filterBox = QCheckBox(self.tr("Lowpass filter"))
             self.layout.addWidget(self.filterBox)
             #self.get_value_async("apin","filter",self.filterBox.setChecked,0,conversion=int)
 
         if autoscale:
-            self.autorangeBox = QCheckBox("Autorange")
+            self.autorangeBox = QCheckBox(self.tr("Autorange"))
             self.layout.addWidget(self.autorangeBox)
             if self.manual_tune:
                 self.autorangeBox.stateChanged.connect(lambda v: self.tuneBox.setEnabled(not v))
@@ -215,7 +215,7 @@ class AnalogInputConf(OptionsDialogGroupBox,CommunicationHandler):
         CommunicationHandler.__init__(self)
         self.analogbtns = QButtonGroup()
         self.analogbtns.setExclusive(False)
-        self.buttonBox = QGroupBox("Output channels")
+        self.buttonBox = QGroupBox(self.tr("Output channels"))
         self.buttonBoxLayout = QFormLayout()
         self.buttonBox.setLayout(self.buttonBoxLayout)
 
@@ -341,21 +341,21 @@ class CANAnalogConf(OptionsDialogGroupBox,CommunicationHandler):
         self.numAinBox = QSpinBox()
         self.numAinBox.setMinimum(1)
         self.numAinBox.setMaximum(8)
-        vbox.addWidget(QLabel("Number of axes"))
+        vbox.addWidget(QLabel(self.tr("Number of axes")))
         vbox.addWidget(self.numAinBox)
         self.numAinBox.valueChanged.connect(self.amountChanged)
 
         self.canIdBox = QSpinBox()
         self.canIdBox.setMinimum(1)
         self.canIdBox.setMaximum(0x7ff)
-        vbox.addWidget(QLabel("CAN frame ID"))
+        vbox.addWidget(QLabel(self.tr("CAN frame ID")))
         vbox.addWidget(self.canIdBox)
         self.canIdBox.valueChanged.connect(self.amountChanged)
 
         self.infoLabel = QLabel("")
         vbox.addWidget(self.infoLabel)
 
-        self.cansettingsbutton = QPushButton("CAN settings")
+        self.cansettingsbutton = QPushButton(self.tr("CAN settings"))
         self.canOptions = portconf_ui.CanOptionsDialog(0,"CAN",self.main)
         self.cansettingsbutton.clicked.connect(self.canOptions.exec)
         vbox.addWidget(self.cansettingsbutton)
@@ -412,26 +412,26 @@ class ADS111XAnalogConf(OptionsDialogGroupBox,CommunicationHandler):
         self.numAinBox.setMinimum(1)
         self.numAinBox.setMaximum(4)
         
-        layout.addRow("Number of inputs",self.numAinBox)
+        layout.addRow(self.tr("Number of inputs"),self.numAinBox)
  
-        self.diffCb = QCheckBox("Differential mode")
+        self.diffCb = QCheckBox(self.tr("Differential mode"))
         self.diffCb.stateChanged.connect(lambda c : self.numAinBox.setMaximum(2 if c else 4))
 
         self.gainCombobox = QComboBox()
         #self.gainCombobox.addItems(["2/3x (+/- 6.144V)","1x (+/- 4.096V)","2x (+/- 2.048V)","4x (+/- 1.024V)","8x (+/- 0.512V)","16x (+/- 0.256V)"])
-        layout.addRow("Scale:",self.gainCombobox)
+        layout.addRow(self.tr("Scale:"),self.gainCombobox)
 
         self.samplerateCombobox = QComboBox()
         #self.samplerateCombobox.addItems(["8 SPS","16 SPS","32 SPS","64 SPS","128 SPS","250 SPS","475 SPS","860 SPS"])
-        layout.addRow("Samplerate:",self.samplerateCombobox)
+        layout.addRow(self.tr("Samplerate:"),self.samplerateCombobox)
 
-        self.portsettingsbutton = QPushButton("I2C settings")
+        self.portsettingsbutton = QPushButton(self.tr("I2C settings"))
         self.i2cOptions = portconf_ui.I2COptionsDialog(0,"I2C",self.main)
         self.portsettingsbutton.clicked.connect(self.i2cOptions.exec)
         layout.addRow(self.diffCb,self.portsettingsbutton)
 
-        layout.addRow(QLabel("Mapping in differential mode:\nChannel 1: IN0 = p IN1 = n\nChannel 2: IN2 = p IN3 = n"))
-        layout.addRow(QLabel("I²C address is fixed to primary address\n(ADDR pin to GND)"))
+        layout.addRow(QLabel(self.tr("Mapping in differential mode:\nChannel 1: IN0 = p IN1 = n\nChannel 2: IN2 = p IN3 = n")))
+        layout.addRow(QLabel(self.tr("I²C address is fixed to primary address\n(ADDR pin to GND)")))
         
         self.setLayout(layout)
 

@@ -38,7 +38,7 @@ class LocalButtonsConf(OptionsDialogGroupBox,CommunicationHandler):
         self.main = main
         OptionsDialogGroupBox.__init__(self,name,main)
         CommunicationHandler.__init__(self)
-        self.buttonBox = QGroupBox("Pins")
+        self.buttonBox = QGroupBox(self.tr("Pins"))
         self.buttonBoxLayout = QGridLayout()
         self.buttonBox.setLayout(self.buttonBoxLayout)
 
@@ -50,7 +50,7 @@ class LocalButtonsConf(OptionsDialogGroupBox,CommunicationHandler):
 
     def initUI(self):
         vbox = QVBoxLayout()
-        self.polBox = QCheckBox("Invert")
+        self.polBox = QCheckBox(self.tr("Invert"))
         vbox.addWidget(self.polBox)
         self.buttongroup = QButtonGroup()
         self.buttongroup.setExclusive(False)
@@ -107,8 +107,8 @@ class LocalButtonsConf(OptionsDialogGroupBox,CommunicationHandler):
             self.buttongroup_momentary.removeButton(b)
         
         self.buttonBox.update()
-        self.buttonBoxLayout.addWidget(QLabel("Pins"),0,0)
-        self.buttonBoxLayout.addWidget(QLabel("Pulse mode"),0,1)
+        self.buttonBoxLayout.addWidget(QLabel(self.tr("Pins")),0,0)
+        self.buttonBoxLayout.addWidget(QLabel(self.tr("Pulse mode")),0,1)
         for i in range(self.num):
             cb = QCheckBox(str(i+1))
             self.buttongroup.addButton(cb,i)
@@ -161,25 +161,25 @@ class SPIButtonsConf(OptionsDialogGroupBox,CommunicationHandler):
    
     def initUI(self):
         vbox = QVBoxLayout()
-        vbox.addWidget(QLabel("Buttons"))
+        vbox.addWidget(QLabel(self.tr("Buttons")))
         self.numBtnBox = QSpinBox()
         self.numBtnBox.setMinimum(0)
         self.numBtnBox.setMaximum(64)
         vbox.addWidget(self.numBtnBox)
 
-        vbox.addWidget(QLabel("SPI Speed"))
+        vbox.addWidget(QLabel(self.tr("SPI Speed")))
         self.speedBox = QComboBox()
         vbox.addWidget(self.speedBox)
 
-        vbox.addWidget(QLabel("Mode"))
+        vbox.addWidget(QLabel(self.tr("Mode")))
         self.modeBox = QComboBox()
         vbox.addWidget(self.modeBox)
 
-        self.polBox = QCheckBox("Invert")
+        self.polBox = QCheckBox(self.tr("Invert"))
         vbox.addWidget(self.polBox)
         self.setLayout(vbox)
 
-        vbox.addWidget(QLabel("CS #"))
+        vbox.addWidget(QLabel(self.tr("CS #")))
         self.csBox = QSpinBox()
         self.csBox.setMinimum(1)
         self.csBox.setMaximum(3)
@@ -238,7 +238,7 @@ class ShifterButtonsConf(OptionsDialogGroupBox,CommunicationHandler):
             return numBtnBox
 
         vbox = QVBoxLayout()
-        vbox.addWidget(QLabel("Mode"))
+        vbox.addWidget(QLabel(self.tr("Mode")))
         self.modeBox = QComboBox()
         self.modeBox.currentIndexChanged.connect(self.modeBoxChanged)
         vbox.addWidget(self.modeBox)
@@ -255,38 +255,38 @@ class ShifterButtonsConf(OptionsDialogGroupBox,CommunicationHandler):
         posGroup.addWidget(self.xPos, 1, 2)
         posGroup.addWidget(QLabel("Y"), 1, 3)
         posGroup.addWidget(self.yPos, 1, 4)
-        posGroup.addWidget(QLabel("Calculated Gear"), 2, 1, 1, 2)
+        posGroup.addWidget(QLabel(self.tr("Calculated Gear")), 2, 1, 1, 2)
         posGroup.addWidget(self.gear, 2, 3, 1, 2)
         posGroupBox = QGroupBox()
-        posGroupBox.setTitle("Current")
+        posGroupBox.setTitle(self.tr("Current"))
         posGroupBox.setLayout(posGroup)
         vbox.addWidget(posGroupBox)
 
-        vbox.addWidget(QLabel("X Channel"))
+        vbox.addWidget(QLabel(self.tr("X Channel")))
         self.xChannel = QSpinBox()
         self.xChannel.setMinimum(1)
         self.xChannel.setMaximum(6)
         vbox.addWidget(self.xChannel)
 
-        vbox.addWidget(QLabel("Y Channel"))
+        vbox.addWidget(QLabel(self.tr("Y Channel")))
         self.yChannel = QSpinBox()
         self.yChannel.setMinimum(1)
         self.yChannel.setMaximum(6)
         vbox.addWidget(self.yChannel)
 
-        self.x12 = addThreshold("X 1,2 Threshold")
-        self.x56 = addThreshold("X 5,6 Threshold")
-        self.y135 = addThreshold("Y 1,3,5 Threshold")
-        self.y246 = addThreshold("Y 2,4,6 Threshold")
+        self.x12 = addThreshold(self.tr("X 1,2 Threshold"))
+        self.x56 = addThreshold(self.tr("X 5,6 Threshold"))
+        self.y135 = addThreshold(self.tr("Y 1,3,5 Threshold"))
+        self.y246 = addThreshold(self.tr("Y 2,4,6 Threshold"))
 
-        self.revBtnLabel = QLabel("Reverse Button Digital Input")
+        self.revBtnLabel = QLabel(self.tr("Reverse Button Digital Input"))
         vbox.addWidget(self.revBtnLabel)
         self.revBtnBox = QSpinBox()
         self.revBtnBox.setMinimum(1)
         self.revBtnBox.setMaximum(8)
         vbox.addWidget(self.revBtnBox)
 
-        self.csPinLabel = QLabel("SPI CS Pin Number")
+        self.csPinLabel = QLabel(self.tr("SPI CS Pin Number"))
         vbox.addWidget(self.csPinLabel)
         self.csPinBox = QSpinBox()
         self.csPinBox.setMinimum(1)
@@ -376,27 +376,27 @@ class CANButtonsConf(OptionsDialogGroupBox,CommunicationHandler):
 
     def initUI(self):
         vbox = QVBoxLayout()
-        self.polBox = QCheckBox("Invert")
+        self.polBox = QCheckBox(self.tr("Invert"))
         vbox.addWidget(self.polBox)
         self.polBox.stateChanged.connect(self.amountChanged)
 
         self.numBtnBox = QSpinBox()
         self.numBtnBox.setMinimum(1)
         self.numBtnBox.setMaximum(64)
-        vbox.addWidget(QLabel("Number of buttons"))
+        vbox.addWidget(QLabel(self.tr("Number of buttons")))
         vbox.addWidget(self.numBtnBox)
         self.numBtnBox.valueChanged.connect(self.amountChanged)
 
         self.canIdBox = QSpinBox()
         self.canIdBox.setMinimum(1)
         self.canIdBox.setMaximum(0x7ff)
-        vbox.addWidget(QLabel("CAN frame ID"))
+        vbox.addWidget(QLabel(self.tr("CAN frame ID")))
         vbox.addWidget(self.canIdBox)
         self.canIdBox.valueChanged.connect(self.amountChanged)
 
         self.infoLabel = QLabel("")
         vbox.addWidget(self.infoLabel)
-        self.cansettingsbutton = QPushButton("CAN settings")
+        self.cansettingsbutton = QPushButton(self.tr("CAN settings"))
         self.canOptions = portconf_ui.CanOptionsDialog(0,"CAN",self.main)
         self.cansettingsbutton.clicked.connect(self.canOptions.exec)
         vbox.addWidget(self.cansettingsbutton)
@@ -447,11 +447,11 @@ class PCFButtonsConf(OptionsDialogGroupBox,CommunicationHandler):
 
     def initUI(self):
         vbox = QVBoxLayout()
-        self.polBox = QCheckBox("Invert")
+        self.polBox = QCheckBox(self.tr("Invert"))
         vbox.addWidget(self.polBox)
-        self.fastBox = QCheckBox("400kHz fast mode")
+        self.fastBox = QCheckBox(self.tr("400kHz fast mode"))
         vbox.addWidget(self.fastBox)
-        vbox.addWidget(QLabel("Requires num/8 PCF8574 w. increasing addresses.\nNumber of buttons:"))
+        vbox.addWidget(QLabel(self.tr("Requires num/8 PCF8574 w. increasing addresses.\nNumber of buttons:")))
         self.numBtnBox = QSpinBox()
         self.numBtnBox.setMinimum(1)
         self.numBtnBox.setMaximum(64)

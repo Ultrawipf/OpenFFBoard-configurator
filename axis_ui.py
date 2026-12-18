@@ -209,7 +209,7 @@ class AxisUI(WidgetUI,CommunicationHandler):
         
         self.axis_y_eq = QValueAxis(self.chart_eq)
         self.axis_y_eq.setRange(-120, 120)
-        self.axis_y_eq.setTitleText("Gain (%)")
+        self.axis_y_eq.setTitleText(self.tr("Gain (%)"))
         self.axis_y_eq.setGridLineColor(grid_color)
         self.chart_eq.addAxis(self.axis_y_eq, Qt.AlignmentFlag.AlignLeft)
         
@@ -418,7 +418,7 @@ class AxisUI(WidgetUI,CommunicationHandler):
 
     def reset_eq(self):
         """Asks for user confirmation and then resets all equalizer bands to 0."""
-        reply = QMessageBox.question(self, 'Reset Equalizer', "Are you sure you want to reset all equalizer bands to 0?",
+        reply = QMessageBox.question(self, self.tr('Reset Equalizer'), self.tr("Are you sure you want to reset all equalizer bands to 0?"),
                                      QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No, QMessageBox.StandardButton.No)
         if reply == QMessageBox.StandardButton.Yes:
             for band in range(len(self.eq_freqs)):
@@ -486,7 +486,7 @@ class AxisUI(WidgetUI,CommunicationHandler):
             self.send_commands("axis",["equalizer","eqb1","eqb2","eqb3","eqb4","eqb5","eqb6"],self.axis)
        
         except:
-            self.main.log("Error initializing Axis tab")
+            self.main.log(self.tr("Error initializing Axis tab"))
             return False
         return True
 
@@ -613,7 +613,7 @@ class AxisUI(WidgetUI,CommunicationHandler):
     def drvtypecb(self,i):
         self.driver_id = int(i)
         if i is None :
-            self.main.log("Error getting driver")
+            self.main.log(self.tr("Error getting driver"))
             return
         updateClassComboBox(self.comboBox_driver,self.driver_ids,self.driver_classes,self.driver_id)
         self.updateSliders()
@@ -678,7 +678,7 @@ class AxisUI(WidgetUI,CommunicationHandler):
                 self.pushButton_submit_enc.setVisible(True)
                 self.stackedWidget_encoder.setVisible(True)
             if(id == None):
-                self.main.log("Error getting encoder")
+                self.main.log(self.tr("Error getting encoder"))
                 return
             self.encoder_id = int(id)
             

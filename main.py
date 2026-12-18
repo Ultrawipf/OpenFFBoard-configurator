@@ -224,6 +224,10 @@ class MainUi(PyQt6.QtWidgets.QMainWindow, base_ui.WidgetUI, base_ui.Communicatio
             langfile = helper.res_path(f"{langid}.qm","translations")
             if translator.load(langfile):
                 app.installTranslator(translator)
+            # Standard Qt texts (Yes, No, Cancel, file dialogs...)
+            qt_translations = PyQt6.QtCore.QLibraryInfo.path(PyQt6.QtCore.QLibraryInfo.LibraryPath.TranslationsPath)
+            if qt_translator.load(PyQt6.QtCore.QLocale(langid), "qtbase", "_", qt_translations):
+                app.installTranslator(qt_translator)
 
     def change_lang_callback(self, enabled:bool):
         """Change language of the UI, this will run too when initializing the UI"""
@@ -236,6 +240,7 @@ class MainUi(PyQt6.QtWidgets.QMainWindow, base_ui.WidgetUI, base_ui.Communicatio
             return 
         
         app.removeTranslator(translator)
+        app.removeTranslator(qt_translator)
         self.profile_ui.set_global_setting("language",user_lang_id) # store language setting
         self.languagechanged.emit() # loading in next start
 
@@ -279,7 +284,7 @@ class MainUi(PyQt6.QtWidgets.QMainWindow, base_ui.WidgetUI, base_ui.Communicatio
         releaseversion,_ = updater.GithubRelease.get_version(release)
         if updater.UpdateChecker.compare_versions(VERSION,releaseversion):
             # New release available for firmware
-            msg =  "New configurator update available.<br>Warning: Check if compatible with firmware.<br>Install firmware from <a href=\"https://github.com/Ultrawipf/OpenFFBoard/releases\"> main repo</a>"
+            msg =  self.tr("New configurator update available.<br>Warning: Check if compatible with firmware.<br>Install firmware from <a href=\"https://github.com/Ultrawipf/OpenFFBoard/releases\"> main repo</a>")
             notification = updater.UpdateNotification(release,self,msg,VERSION,donotnotifysetting="donotnotify_updates")
             notification.exec()
 
@@ -370,7 +375,7 @@ class MainUi(PyQt6.QtWidgets.QMainWindow, base_ui.WidgetUI, base_ui.Communicatio
         self.process_events_timer.stop()
         if port_checked != self.serialchooser.main_id:
             self.reset_port()
-            self.log("Communication error. Please reconnect")
+            self.log(self.tr("Communication error. Please reconnect"))
         else:
             self.timeouting = False
 
@@ -380,7 +385,7 @@ class MainUi(PyQt6.QtWidgets.QMainWindow, base_ui.WidgetUI, base_ui.Communicatio
             if self.timeouting:
                 self.timeouting = False
                 self.reset_port()
-                self.log("Timeout. Please reconnect")
+                self.log(self.tr("Timeout. Please reconnect"))
                 return
             else:
                 self.timeouting = True
@@ -575,7 +580,7 @@ class MainUi(PyQt6.QtWidgets.QMainWindow, base_ui.WidgetUI, base_ui.Communicatio
         Set immediate to close the port without waiting for pending data to be sent.
         Required when the event loop is about to stop as the delayed close would never run.
         """
-        self.log("Reset port")
+        self.log(self.tr("Reset port"))
         self.profile_ui.setEnabled(False)
         #self.serial.waitForBytesWritten(250) # Broken on pyqt6.3
 
@@ -606,7 +611,7 @@ class MainUi(PyQt6.QtWidgets.QMainWindow, base_ui.WidgetUI, base_ui.Communicatio
         """Check if the UI is compatible with this board firmware."""
         self.fw_version_str = ver.replace("\n", "")
         if not self.fw_version_str:
-            self.log("Communication error")
+            self.log(self.tr("Communication error"))
             self.reset_port()
             return
 
@@ -614,7 +619,7 @@ class MainUi(PyQt6.QtWidgets.QMainWindow, base_ui.WidgetUI, base_ui.Communicatio
         min_fw_split = [int(i) for i in MIN_FW.split(".")]
         #guiVersion = [int(i) for i in VERSION.split(".")]
 
-        self.log("FW v" + self.fw_version_str)
+        self.log(self.tr("FW v") + self.fw_version_str)
         fw_outdated = False
         gui_outdated = False
 
@@ -727,7 +732,7 @@ class MainUi(PyQt6.QtWidgets.QMainWindow, base_ui.WidgetUI, base_ui.Communicatio
         
         def timer_cb():
             if not self.connected:
-                self.log("Can't detect board")
+                self.log(self.tr("Can't detect board"))
                 self.reset_port()
 
         def id_cb(identifier):
@@ -746,17 +751,15 @@ class MainUi(PyQt6.QtWidgets.QMainWindow, base_ui.WidgetUI, base_ui.Communicatio
 
         else:
             self.connected = False
-            self.log("Disconnected")
+            self.log(self.tr("Disconnected"))
             self.reset_tabs()
             self.comms.removeAllCallbacks() # Ensure everything is cleared
 
-    def reset_factory(self, btn):
+    def reset_factory(self):
         """Send a async message to reset factory settings."""
-        cmd = btn.text()
-        if cmd == "OK":
-            self.send_value("sys", "format", 1)
-            self.send_command("sys", "reboot")
-            self.reset_port()
+        self.send_value("sys", "format", 1)
+        self.send_command("sys", "reboot")
+        self.reset_port()
 
     def reset_factory_btn(self):
         """Prompt a confirmation to the user when he click on reset factory."""
@@ -767,8 +770,9 @@ class MainUi(PyQt6.QtWidgets.QMainWindow, base_ui.WidgetUI, base_ui.Communicatio
             PyQt6.QtWidgets.QMessageBox.StandardButton.Ok
             | PyQt6.QtWidgets.QMessageBox.StandardButton.Cancel
         )
-        msg.buttonClicked.connect(self.reset_factory) # pylint: disable=no-value-for-parameter
-        msg.exec()
+        # Do not check the button text. It depends on the language
+        if msg.exec() == PyQt6.QtWidgets.QMessageBox.StandardButton.Ok:
+            self.reset_factory()
 
     def change_profile(self, profilename: str):
         """Change the current profile by this one selected."""
@@ -962,7 +966,7 @@ class WrapperStatusBar(base_ui.WidgetUI):
         elif status == -1:
             # Emergency stop
             self.label_ffbcnx.setPixmap(self.icon_err)
-            self.label_ffbfreq.setText(F"{rate} hz (EMERGENCY STOP)")
+            self.label_ffbfreq.setText(F"{rate} hz (" + self.tr("EMERGENCY STOP") + ")")
         else :
             self.label_ffbcnx.setPixmap(self.icon_ko)
             self.label_ffbfreq.setText(F"{rate} hz")
@@ -1006,11 +1010,11 @@ class AboutDialog(PyQt6.QtWidgets.QDialog):
 
     def init_ui(self):
         parent = self.parent
-        verstr = "Version: " + VERSION
+        verstr = self.tr("Version: ") + VERSION
         self.hwuid = parent.hwuid
         self.sig_dialog = SignatureInputDialog(self,parent.hwuid)
         if parent.fw_version_str:
-            verstr += " / Firmware: " + parent.fw_version_str
+            verstr += self.tr(" / Firmware: ") + parent.fw_version_str
 
         self.version.setText(verstr)
         self.pushButton_signature.clicked.connect(self.signature_dialog)
@@ -1025,7 +1029,7 @@ class AboutDialog(PyQt6.QtWidgets.QDialog):
             signaturestr += self.tr("Missing")
             self.pushButton_signature.setEnabled(True)
         else:
-            signaturestr += self.tr("Valid ✅" if parent.signature_valid else "Invalid ❌")
+            signaturestr += self.tr("Valid ✅") if parent.signature_valid else self.tr("Invalid ❌")
         self.label_signature.setText(signaturestr)
 
     def signature_dialog(self):
@@ -1037,7 +1041,7 @@ class SignatureInputDialog(PyQt6.QtWidgets.QDialog):
         super().__init__(parent)
         self.parent = parent
         self.uidstring = hwid.hex() if hwid else ""
-        self.setWindowTitle("Enter Signature")
+        self.setWindowTitle(self.tr("Enter Signature"))
         self.setModal(True)
         self.setup_ui()
 
@@ -1067,7 +1071,7 @@ class SignatureInputDialog(PyQt6.QtWidgets.QDialog):
         uidlabel = PyQt6.QtWidgets.QLabel("UID: "+self.uidstring)
         uidlabel.setTextInteractionFlags(PyQt6.QtCore.Qt.TextInteractionFlag.TextSelectableByMouse)
         uidlayout.addWidget(uidlabel)
-        uidcopybutton = PyQt6.QtWidgets.QPushButton("Copy to clipboard")
+        uidcopybutton = PyQt6.QtWidgets.QPushButton(self.tr("Copy to clipboard"))
         uidlayout.addWidget(uidcopybutton)
         layout.addLayout(uidlayout)
         uidcopybutton.clicked.connect(lambda: app.clipboard().setText(self.uidstring))
@@ -1077,11 +1081,11 @@ class SignatureInputDialog(PyQt6.QtWidgets.QDialog):
         layout.addWidget(self.hex_input)
         # Buttons
         button_layout = PyQt6.QtWidgets.QHBoxLayout()
-        self.submit_button = PyQt6.QtWidgets.QPushButton("Submit")
+        self.submit_button = PyQt6.QtWidgets.QPushButton(self.tr("Submit"))
         self.hex_input.textChanged.connect(self.check_signature)
         self.submit_button.clicked.connect(self.submit)
         self.submit_button.setEnabled(False)
-        cancel_button = PyQt6.QtWidgets.QPushButton("Cancel")
+        cancel_button = PyQt6.QtWidgets.QPushButton(self.tr("Cancel"))
         cancel_button.clicked.connect(self.reject)
         button_layout.addWidget(self.submit_button)
         button_layout.addWidget(cancel_button)
@@ -1125,6 +1129,7 @@ if __name__ == "__main__":
     exit_code = -1
     app = PyQt6.QtWidgets.QApplication(sys.argv)
     translator = PyQt6.QtCore.QTranslator(app) # Translator must be created before UI loaded
+    qt_translator = PyQt6.QtCore.QTranslator(app) # Translations shipped with Qt
     while(restart):
         restart = False
         window = MainUi()

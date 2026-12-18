@@ -105,11 +105,11 @@ class AdvancedTweakUI(base_ui.WidgetUI, base_ui.CommunicationHandler):
 
     def hideEvent(self, a0) -> None:  # pylint: disable=unused-argument, invalid-name
         """Hide event, hide the dialog."""
-        self.log("Axis: closed tuning windows, click on save flash")
+        self.log(self.tr("Axis: closed tuning windows, click on save flash"))
         if self.first_profile_id != self.comboBox_profileSelected.currentIndex() :
             msg = PyQt6.QtWidgets.QMessageBox(self)
             msg.setIcon(PyQt6.QtWidgets.QMessageBox.Icon.Information)
-            msg.setText("Profile changed !\nDon't forget to save in flash.")
+            msg.setText(self.tr("Profile changed !\nDon't forget to save in flash."))
             msg.exec()
         return super().hideEvent(a0)
 
@@ -239,7 +239,7 @@ class AdvancedTweakUI(base_ui.WidgetUI, base_ui.CommunicationHandler):
         chart_x_axis = PyQt6.QtCharts.QValueAxis()
         chart_x_axis.setMax(100)
         chart_x_axis.setLabelsFont(font)
-        chart_x_axis.setTitleText("Time (ms)")
+        chart_x_axis.setTitleText(self.tr("Time (ms)"))
         chart_x_axis.setGridLineColor(
             PyQt6.QtGui.QColor(
                 PyQt6.QtWidgets.QApplication.instance().palette().dark().color().red(),
@@ -257,7 +257,7 @@ class AdvancedTweakUI(base_ui.WidgetUI, base_ui.CommunicationHandler):
         chart_y_axis_forces = PyQt6.QtCharts.QValueAxis()
         chart_y_axis_forces.setMin(0)
         chart_y_axis_forces.setLabelsFont(font)
-        chart_y_axis_forces.setTitleText("Min Speed (rpm)")
+        chart_y_axis_forces.setTitleText(self.tr("Min Speed (rpm)"))
         chart_y_axis_forces.setGridLineColor(
             PyQt6.QtGui.QColor(
                 PyQt6.QtWidgets.QApplication.instance().palette().dark().color().red(),
@@ -363,7 +363,7 @@ class AdvancedTweakUI(base_ui.WidgetUI, base_ui.CommunicationHandler):
         chart_x_axis = PyQt6.QtCharts.QValueAxis()
         chart_x_axis.setMax(AdvancedTweakUI.NB_SAMPLE_NORMAL_GRAPH)
         chart_x_axis.setLabelsFont(font)
-        chart_x_axis.setTitleText("Time")
+        chart_x_axis.setTitleText(self.tr("Time"))
         chart_x_axis.setGridLineColor(
             PyQt6.QtGui.QColor(
                 PyQt6.QtWidgets.QApplication.instance().palette().dark().color().red(),
@@ -382,7 +382,7 @@ class AdvancedTweakUI(base_ui.WidgetUI, base_ui.CommunicationHandler):
         chart_y_axis_forces.setMin(0)
         chart_y_axis_forces.setMax(self.max_speed_deg_sec + 10)
         chart_y_axis_forces.setLabelsFont(font)
-        chart_y_axis_forces.setTitleText("Speed (°/s)")
+        chart_y_axis_forces.setTitleText(self.tr("Speed (°/s)"))
         chart_y_axis_forces.setGridLineColor(
             PyQt6.QtGui.QColor(
                 PyQt6.QtWidgets.QApplication.instance().palette().dark().color().red(),
@@ -470,7 +470,7 @@ class AdvancedTweakUI(base_ui.WidgetUI, base_ui.CommunicationHandler):
         chart_x_axis = PyQt6.QtCharts.QValueAxis()
         chart_x_axis.setMax(AdvancedTweakUI.NB_SAMPLE_NORMAL_GRAPH)
         chart_x_axis.setLabelsFont(font)
-        chart_x_axis.setTitleText("Time")
+        chart_x_axis.setTitleText(self.tr("Time"))
         chart_x_axis.setGridLineColor(
             PyQt6.QtGui.QColor(
                 PyQt6.QtWidgets.QApplication.instance().palette().dark().color().red(),
@@ -490,7 +490,7 @@ class AdvancedTweakUI(base_ui.WidgetUI, base_ui.CommunicationHandler):
         chart_y_axis_forces.setMin(-max_range)
         chart_y_axis_forces.setMax(max_range)
         chart_y_axis_forces.setLabelsFont(font)
-        chart_y_axis_forces.setTitleText("Accel (°/s2)")
+        chart_y_axis_forces.setTitleText(self.tr("Accel (°/s2)"))
         chart_y_axis_forces.setGridLineColor(
             PyQt6.QtGui.QColor(
                 PyQt6.QtWidgets.QApplication.instance().palette().dark().color().red(),
@@ -569,7 +569,7 @@ class AdvancedTuningDialog(PyQt6.QtWidgets.QDialog):
         self.layout.setContentsMargins(0, 0, 0, 0)
         self.layout.addWidget(self.advanced_tweak_ui)
         self.setLayout(self.layout)
-        self.setWindowTitle("Advanced encoder tuning")
+        self.setWindowTitle(self.tr("Advanced encoder tuning"))
         self.setModal(True)
 
     def setEnabled(self, a0: bool) -> None:  # pylint: disable=unused-argument, invalid-name

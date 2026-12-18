@@ -44,19 +44,19 @@ class VescUI(WidgetUI,CommunicationHandler):
         self.init_ui()
 
     def vescstate(self,i):
-        _result = "Invalid state"
+        _result = self.tr("Invalid state")
         if i == 0 :
-            _result = "No connection"
+            _result = self.tr("No connection")
         elif i == 1 :
-            _result = "vesc FW incompatible"
+            _result = self.tr("vesc FW incompatible")
         elif i == 2 :
-            _result = "Comm ok"
+            _result = self.tr("Comm ok")
         elif i == 3 :
-            _result = "vesc compatible"
+            _result = self.tr("vesc compatible")
         elif i == 4 :
-            _result = "ready"
+            _result = self.tr("ready")
         elif i == 5 :
-            _result = "error"
+            _result = self.tr("error")
         
         return _result
         
@@ -119,9 +119,9 @@ class VescUI(WidgetUI,CommunicationHandler):
         self.horizontalSlider_pos.setValue(int(round(vesc_encoder_position)))
 
     def errorCb(self,dat):
-        txt = "Ok"
+        txt = self.tr("Ok")
         if dat != 0:
-            txt = "Error code " + str(dat)
+            txt = self.tr("Error code ") + str(dat)
         self.label_errors.setText(txt)
 
 

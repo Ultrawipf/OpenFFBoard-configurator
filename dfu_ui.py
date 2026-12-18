@@ -87,7 +87,7 @@ class DFUModeUI(base_ui.WidgetUI, base_ui.CommunicationHandler):
             else:
                 self.pushButton_DFU.setEnabled(False)
         elif len(dfu_devices) > 1:
-            self.log(self.tr("Found multiple DFU devices:" + str(dfu_devices) + "\n"))
+            self.log(self.tr("Found multiple DFU devices:") + str(dfu_devices) + "\n")
             self.log(self.tr("Please disconnect other DFU devices to avoid mistakes\n"))
 
         else:
@@ -95,7 +95,7 @@ class DFUModeUI(base_ui.WidgetUI, base_ui.CommunicationHandler):
             try:
                 pydfu.init()
             except ValueError as e:
-                self.log(self.tr("\nFound DFU device but could not connect: " + str(e.args[1]) + "\n"))
+                self.log(self.tr("\nFound DFU device but could not connect: ") + str(e.args[1]) + "\n")
                 self.timer.start()
                 return
             self.log(self.tr("\nFound DFU device. Please select an option\n"))
@@ -110,7 +110,7 @@ class DFUModeUI(base_ui.WidgetUI, base_ui.CommunicationHandler):
         """Send the dfu command to the board, log message, and close serial."""
         #
         self.send_command("sys", "dfu")
-        self.log("\nEntering DFU...\n")
+        self.log(self.tr("\nEntering DFU...\n"))
         self.main.reset_port()
 
     def file_clicked(self):
@@ -119,9 +119,9 @@ class DFUModeUI(base_ui.WidgetUI, base_ui.CommunicationHandler):
         dlg.setFileMode(PyQt6.QtWidgets.QFileDialog.FileMode.ExistingFile)
         dlg.setNameFilters(
             [
-                "Firmware files (*.hex *.dfu)",
-                "DFU files (*.dfu)",
-                "Intel hex files (*.hex)",
+                self.tr("Firmware files (*.hex *.dfu)"),
+                self.tr("DFU files (*.dfu)"),
+                self.tr("Intel hex files (*.hex)"),
             ]
         )
         if dlg.exec():
@@ -142,14 +142,14 @@ class DFUModeUI(base_ui.WidgetUI, base_ui.CommunicationHandler):
             if(metadata):
                 self.check_metadata(metadata)
         else:
-            self.log("Not a known firmware file\n")
+            self.log(self.tr("Not a known firmware file\n"))
             return
 
         if not elements:
-            self.log("Error parsing file\n")
+            self.log(self.tr("Error parsing file\n"))
             return
         size = sum([e["size"] for e in elements])
-        self.log(F"Loaded {len(elements)} segments with {round(size/1024,2)}kB\n")
+        self.log(self.tr("Loaded {} segments with {}kB\n").format(len(elements),round(size/1024,2)))
         self.elements = elements
 
     def upload_clicked(self):
@@ -162,18 +162,18 @@ class DFUModeUI(base_ui.WidgetUI, base_ui.CommunicationHandler):
             self.full_erase()
 
         self.log(
-            F"Uploading {len(elements)} segments... Do NOT "
-            "close this window or disconnect until done!\n"
+            self.tr("Uploading {} segments... Do NOT "
+            "close this window or disconnect until done!\n").format(len(elements))
         )
         try:
             pydfu.write_elements(elements, mass_erase, progress=self.progress,logfunc=self.log)
-            self.log("Uploaded!\n")
+            self.log(self.tr("Uploaded!\n"))
         except pydfu.DFUException as exception:
             self.log(str(exception))
-            self.log("\nUSB Exception during flashing... Please reflash firmware!\n")
+            self.log(self.tr("\nUSB Exception during flashing... Please reflash firmware!\n"))
         self.uploading = False
         pydfu.exit_dfu()
-        self.log("Done. Please reset\n")
+        self.log(self.tr("Done. Please reset\n"))
         self.groupbox_controls.setEnabled(True)
         self.dfu_device = None
 
@@ -181,11 +181,11 @@ class DFUModeUI(base_ui.WidgetUI, base_ui.CommunicationHandler):
         """Ask an confirmation on erase click button event."""
         msg = PyQt6.QtWidgets.QMessageBox()
         msg.setIcon(PyQt6.QtWidgets.QMessageBox.Icon.Warning)
-        msg.setWindowTitle("Full chip erase")
-        msg.setText("Fully erase the chip?")
+        msg.setWindowTitle(self.tr("Full chip erase"))
+        msg.setText(self.tr("Fully erase the chip?"))
         msg.setInformativeText(
-            "This erases EVERYTHING.\nFirmware and settings.\nYou may need a programmer "
-            "or short the boot0 pins to reflash it!"
+            self.tr("This erases EVERYTHING.\nFirmware and settings.\nYou may need a programmer "
+            "or short the boot0 pins to reflash it!")
         )
         msg.setStandardButtons(
             PyQt6.QtWidgets.QMessageBox.StandardButton.Ok
@@ -199,16 +199,16 @@ class DFUModeUI(base_ui.WidgetUI, base_ui.CommunicationHandler):
     def full_erase(self):
         """Erase the chip using pydfu."""
         if self.dfu_device:
-            self.log("Full chip erase started...\n")
+            self.log(self.tr("Full chip erase started...\n"))
             try:
                 self.progress(0, 25, 100)
                 pydfu.mass_erase()
                 self.progress(0, 100, 100)
-                self.log("Chip erased\n")
+                self.log(self.tr("Chip erased\n"))
             except pydfu.DFUException as exception:
                 self.progress(0, 100, 100)
                 self.log(str(exception))
-                self.log("\nUSB Exception during erasing... Please reflash firmware!\n")
+                self.log(self.tr("\nUSB Exception during erasing... Please reflash firmware!\n"))
 
     def log(self, txt):
         """Append a message in the displayed log."""
@@ -234,12 +234,12 @@ class DFUModeUI(base_ui.WidgetUI, base_ui.CommunicationHandler):
         if "HW_TYPE" in metadatadict and self.devinfo["CUR_HW_TYPE"]: # hw name definition of new firmware should match current one
             if self.devinfo["CUR_HW_TYPE"] != metadatadict["HW_TYPE"]:
                 # Warn hwtype
-                warnmsg += self.tr(f"Warning: Current firmware type {self.devinfo['CUR_HW_TYPE']} does not match new firmware type {metadatadict['HW_TYPE']}\n")
+                warnmsg += self.tr("Warning: Current firmware type {} does not match new firmware type {}\n").format(self.devinfo['CUR_HW_TYPE'],metadatadict['HW_TYPE'])
         if warnmsg:
             self.log(warnmsg + "\n")
             msg = PyQt6.QtWidgets.QMessageBox()
             msg.setIcon(PyQt6.QtWidgets.QMessageBox.Icon.Warning)
-            msg.setWindowTitle("WARNING")
+            msg.setWindowTitle(self.tr("WARNING"))
             msg.setText(self.tr("Firmware mismatch detected!"))
             msg.setInformativeText(warnmsg)
             ret = msg.exec()

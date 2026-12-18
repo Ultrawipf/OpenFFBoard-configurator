@@ -10,16 +10,6 @@ from optionsdialog import OptionsDialog,OptionsDialogGroupBox
 from PyQt6.QtCharts import QChart,QChartView,QLineSeries,QValueAxis
 from base_ui import CommunicationHandler
 
-ext_notice = """External encoder forwards the encoder
-selection of the Axis (if available).
-Please select the encoder there."""
-
-hall_notice = """Using hall sensors as the main position
-source is not recommended"""
-
-aenc_notice = """Enter CPR as the amount of phases per 
-revolution (Single pole SinCos = 1 CPR)"""
-
 class TMC4671Ui(WidgetUI,CommunicationHandler):
 
     STATES = ["uninitialized","waitPower","Shutdown","Running","EncoderInit","EncoderFinished","HardError","OverTemp","IndexSearch","FullCalibration","ExternalEncoderInit","PI Autotune"]
@@ -78,7 +68,7 @@ class TMC4671Ui(WidgetUI,CommunicationHandler):
         self.chart.addAxis(self.chartYaxis_Amps,Qt.AlignmentFlag.AlignLeft)
         
         self.lines_Amps = QLineSeries(self.chart)
-        self.lines_Amps.setName("Torque A")
+        self.lines_Amps.setName(self.tr("Torque A"))
         self.lines_Amps.setUseOpenGL(True)
 
         self.chart.addSeries(self.lines_Amps)
@@ -87,7 +77,7 @@ class TMC4671Ui(WidgetUI,CommunicationHandler):
         self.lines_Amps.attachAxis(self.chartXaxis)
         
         self.lines_Flux = QLineSeries(self.chart)
-        self.lines_Flux.setName("Flux A")
+        self.lines_Flux.setName(self.tr("Flux A"))
         self.lines_Flux.setOpacity(0.5)
         self.lines_Flux.setUseOpenGL(True)
         
@@ -98,7 +88,7 @@ class TMC4671Ui(WidgetUI,CommunicationHandler):
         self.lines_Flux.attachAxis(self.chartXaxis)
         
         self.lines_Temps = QLineSeries(self.chart)
-        self.lines_Temps.setName("Temp °C")
+        self.lines_Temps.setName(self.tr("Temp °C"))
         self.lines_Temps.setColor(QColor("orange"))
         self.lines_Temps.setOpacity(0.5)
         self.lines_Temps.setUseOpenGL(True)
@@ -236,9 +226,9 @@ class TMC4671Ui(WidgetUI,CommunicationHandler):
 
     def abnpolClicked(self,val):
         if val:
-            self.checkBox_abnpol.setText("ABN polarity (HIGH)")
+            self.checkBox_abnpol.setText(self.tr("ABN polarity (HIGH)"))
         else:
-            self.checkBox_abnpol.setText("ABN polarity (LOW)")
+            self.checkBox_abnpol.setText(self.tr("ABN polarity (LOW)"))
 
     def encselChanged(self,val):
         data = self.comboBox_enc.currentData()
@@ -247,11 +237,11 @@ class TMC4671Ui(WidgetUI,CommunicationHandler):
         self.checkBox_abnpol.setVisible(data == 1)
         
         if(data == 5):
-            self.label_encoder_notice.setText(ext_notice)
+            self.label_encoder_notice.setText(self.tr("External encoder forwards the encoder\nselection of the Axis (if available).\nPlease select the encoder there."))
         if(data == 4):
-            self.label_encoder_notice.setText(hall_notice)
+            self.label_encoder_notice.setText(self.tr("Using hall sensors as the main position\nsource is not recommended"))
         if(data == 2 or data == 3):
-            self.label_encoder_notice.setText(aenc_notice)
+            self.label_encoder_notice.setText(self.tr("Enter CPR as the amount of phases per\nrevolution (Single pole SinCos = 1 CPR)"))
 
 
         self.label_encoder_notice.setVisible(data == 5 or data == 4 or data == 3 or data == 2) # Visible for ext, hall and aenc
@@ -278,10 +268,10 @@ class TMC4671Ui(WidgetUI,CommunicationHandler):
             
             if self.adc_to_amps != 0:
                 amps = currents * self.adc_to_amps
-                txt = f"Torque: {amps.real:+.3f}A"
+                txt = self.tr("Torque: {:+.3f}A").format(amps.real)
                 if(flux != None):
-                    txt += f"\nFlux: {amps.imag:+.3f}A"
-                    txt += f"\nTotal: {abs(amps):.3f}A"
+                    txt += "\n" + self.tr("Flux: {:+.3f}A").format(amps.imag)
+                    txt += "\n" + self.tr("Total: {:.3f}A").format(abs(amps))
                 self.label_Current.setText(txt)
 
             else:
@@ -305,7 +295,7 @@ class TMC4671Ui(WidgetUI,CommunicationHandler):
             self.chartXaxis.setMin(max(self.lines_Amps.at(0).x(),max(0,self.chartLastX-self.max_datapointsVisibleTime)))
 
         except Exception as e:
-            self.main.log("TMC update error: " + str(e)) 
+            self.main.log(self.tr("TMC update error: ") + str(e)) 
 
     def updateTemp(self,t):
         t = t/100.0
@@ -323,8 +313,8 @@ class TMC4671Ui(WidgetUI,CommunicationHandler):
             self.chartYaxis_Temps.setMax(round(t)) # increase range
     
     def updateVolt(self):
-        t = "Mot: {:2.2f}V".format(self.vint)
-        t += "\nIn: {:2.2f}V".format(self.vext)
+        t = self.tr("Mot: {:2.2f}V").format(self.vint)
+        t += "\n" + self.tr("In: {:2.2f}V").format(self.vext)
         self.label_volt.setText(t)
 
     def vintCb(self,v):
@@ -465,14 +455,14 @@ class TMC4671Ui(WidgetUI,CommunicationHandler):
 
             # Check if calibrated
         except Exception as e:
-            self.main.log("Error initializing TMC tab. Please reconnect: " + str(e))
+            self.main.log(self.tr("Error initializing TMC tab. Please reconnect: ") + str(e))
             return False
         return True
 
     def tmcChipTypeCB(self,type : str):
         if not type.startswith("TMC"):
-            self.main.log("Can not find TMC")
-            self.groupBox_tmc.setTitle("Driver (not connected)")
+            self.main.log(self.tr("Can not find TMC"))
+            self.groupBox_tmc.setTitle(self.tr("Driver (not connected)"))
             self.setEnabled(False)
             self.timer.stop()
             self.timer_status.stop()
@@ -507,23 +497,23 @@ class TMC4671Ui(WidgetUI,CommunicationHandler):
         def f(res):
             self.pushButton_autotunepid.setEnabled(True)
             if(res):
-                msg = QMessageBox(QMessageBox.Icon.Information,"PID autotuning",res)
+                msg = QMessageBox(QMessageBox.Icon.Information,self.tr("PID autotuning"),res)
                 msg.exec()
             self.getPids()
 
         self.get_value_async("tmc","pidautotune",f,self.axis,typechar='?')
-        self.main.log("Started PID tuning")
+        self.main.log(self.tr("Started PID tuning"))
 
     def alignEnc(self):
         self.pushButton_align.setEnabled(False)
         def f(res):
             self.pushButton_align.setEnabled(True)
             if(res):
-                msg = QMessageBox(QMessageBox.Icon.Information,"Encoder align",res)
+                msg = QMessageBox(QMessageBox.Icon.Information,self.tr("Encoder align"),res)
                 msg.exec()
 
         self.get_value_async("tmc","encalign",f,self.axis,typechar='?')
-        self.main.log("Started encoder alignment")
+        self.main.log(self.tr("Started encoder alignment"))
         
 
     def getMotor(self):
@@ -553,7 +543,7 @@ class TMC_HW_Version_Selector(OptionsDialogGroupBox,CommunicationHandler):
         self.parent = parent
         OptionsDialogGroupBox.__init__(self,name,parent)
         CommunicationHandler.__init__(self)
-        self.typeBox = QGroupBox("Hardware Version")
+        self.typeBox = QGroupBox(self.tr("Hardware Version"))
         self.typeBoxLayout = QVBoxLayout()
         self.typeBox.setLayout(self.typeBoxLayout)
         self.axis = instance

@@ -20,33 +20,33 @@ class EncoderOptions(QGroupBox):
         layout = QVBoxLayout()
 
         found = True
-        self.setTitle("Encoder settings")
+        self.setTitle(self.tr("Encoder settings"))
         if(id == 2): # local encoder
             self.widget = (LocalEncoderConf(self,self.main))
-            self.setTitle("Local Encoder")
+            self.setTitle(self.tr("Local Encoder"))
         elif(id == 1): # tmc
-            layout.addWidget(QLabel("Configure in TMC tab"))
+            layout.addWidget(QLabel(self.tr("Configure in TMC tab")))
             found = False
         elif(id == 4): # MT SPI
             self.widget = (MtEncoderConf(self,self.main))
-            self.setTitle("SPI Settings")
+            self.setTitle(self.tr("SPI Settings"))
         elif(id == 5): # BISS-C
             self.widget = (BissEncoderConf(self,self.main))
-            self.setTitle("BISS Settings")
+            self.setTitle(self.tr("BISS Settings"))
         elif(id == 6): # SSI
             self.widget = (SsiEncoderConf(self,self.main))
-            self.setTitle("SSI Settings")
+            self.setTitle(self.tr("SSI Settings"))
         elif(id == 7): # TW39
             self.widget = (TW39EncoderConf(self,self.main))
-            self.setTitle("Ic-Haus TW39 Settings")
+            self.setTitle(self.tr("Ic-Haus TW39 Settings"))
         else:
-            layout.addWidget(QLabel("No settings"))
+            layout.addWidget(QLabel(self.tr("No settings")))
 
         
         layout.setContentsMargins(0,0,0,0)
         if self.widget:
             layout.addWidget(self.widget)
-            self.applyBtn = QPushButton("Apply")
+            self.applyBtn = QPushButton(self.tr("Apply"))
             self.applyBtn.clicked.connect(self.widget.apply)
             footer = QHBoxLayout()
             footer.setContentsMargins(0,0,0,0)
@@ -95,8 +95,8 @@ class LocalEncoderConf(EncoderOption,CommunicationHandler):
         layout.addWidget(QLabel("CPR = 4x PPR"))
         layout.addRow(QLabel("CPR:"),self.spinBox_cpr)
 
-        self.checkBox_index = QCheckBox("Use index homing")
-        layout.addRow(QLabel("Index:"),self.checkBox_index)
+        self.checkBox_index = QCheckBox(self.tr("Use index homing"))
+        layout.addRow(QLabel(self.tr("Index:")),self.checkBox_index)
 
         self.setLayout(layout)
 
@@ -124,14 +124,14 @@ class MtEncoderConf(EncoderOption,CommunicationHandler):
 
         self.spinBox_cs = QSpinBox()
         self.spinBox_cs.setRange(1,3)
-        layout.addWidget(QLabel("SPI3 extension port"))
-        layout.addRow(QLabel("CS pin"),self.spinBox_cs)
+        layout.addWidget(QLabel(self.tr("SPI3 extension port")))
+        layout.addRow(QLabel(self.tr("CS pin")),self.spinBox_cs)
 
         self.comboBox_mode = QComboBox()
-        layout.addRow(QLabel("Type"),self.comboBox_mode)
+        layout.addRow(QLabel(self.tr("Type")),self.comboBox_mode)
 
         self.comboBox_spispeed = QComboBox()
-        layout.addRow(QLabel("SPI speed"),self.comboBox_spispeed)
+        layout.addRow(QLabel(self.tr("SPI speed")),self.comboBox_spispeed)
 
         self.setLayout(layout)
 
@@ -169,13 +169,13 @@ class BissEncoderConf(EncoderOption,CommunicationHandler):
         layout = QFormLayout()
         layout.setContentsMargins(0,0,0,0)
 
-        self.checkBox_direction = QCheckBox("Reverse direction (default)")
+        self.checkBox_direction = QCheckBox(self.tr("Reverse direction (default)"))
         self.spinBox_bits = QSpinBox()
         self.spinBox_bits.setRange(1,32)
-        layout.addWidget(QLabel("SPI3 extension port"))
-        layout.addRow(QLabel("Bits"),self.spinBox_bits)
+        layout.addWidget(QLabel(self.tr("SPI3 extension port")))
+        layout.addRow(QLabel(self.tr("Bits")),self.spinBox_bits)
         layout.addWidget(self.checkBox_direction)
-        layout.addWidget(QLabel("Port is used exclusively!"))
+        layout.addWidget(QLabel(self.tr("Port is used exclusively!")))
         self.setLayout(layout)
 
     def onshown(self):
@@ -205,11 +205,11 @@ class SsiEncoderConf(EncoderOption,CommunicationHandler):
         self.comboBox_mode = QComboBox()
         self.comboBox_speed = QComboBox()
 
-        layout.addWidget(QLabel("SPI3 extension port"))
-        layout.addRow(QLabel("Bits"),self.spinBox_bits)
-        layout.addRow(QLabel("Mode"),self.comboBox_mode)
-        layout.addRow(QLabel("SPI speed"),self.comboBox_speed)
-        layout.addWidget(QLabel("Port is used exclusively!"))
+        layout.addWidget(QLabel(self.tr("SPI3 extension port")))
+        layout.addRow(QLabel(self.tr("Bits")),self.spinBox_bits)
+        layout.addRow(QLabel(self.tr("Mode")),self.comboBox_mode)
+        layout.addRow(QLabel(self.tr("SPI speed")),self.comboBox_speed)
+        layout.addWidget(QLabel(self.tr("Port is used exclusively!")))
         self.setLayout(layout)
 
     def updateSpeeds(self,reply):
@@ -247,10 +247,10 @@ class TW39EncoderConf(EncoderOption,CommunicationHandler):
         self.spinBox_cs.setRange(1,3)
         self.comboBox_speed = QComboBox()
 
-        layout.addWidget(QLabel("SPI3 extension port"))
-        layout.addRow(QLabel("CS pin"),self.spinBox_cs)
-        layout.addRow(QLabel("SPI speed"),self.comboBox_speed)
-        layout.addWidget(QLabel("Port is used exclusively!"))
+        layout.addWidget(QLabel(self.tr("SPI3 extension port")))
+        layout.addRow(QLabel(self.tr("CS pin")),self.spinBox_cs)
+        layout.addRow(QLabel(self.tr("SPI speed")),self.comboBox_speed)
+        layout.addWidget(QLabel(self.tr("Port is used exclusively!")))
         self.setLayout(layout)
 
     def updateSpeeds(self,reply):
