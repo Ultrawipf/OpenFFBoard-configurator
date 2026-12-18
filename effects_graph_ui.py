@@ -83,18 +83,18 @@ class EffectsGraphUI(base_ui.WidgetUI, base_ui.CommunicationHandler):
 
         # Setup the Qline for the the effect
         effect_name = [
-            "Constant",
-            "Ramp",
-            "Square",
-            "Sine",
-            "Triangle",
-            "Saw Tooth Up",
-            "Saw Tooth Down",
-            "Spring",
-            "Damper",
-            "Inertia",
-            "Friction",
-            "Custom",
+            self.tr("Constant"),
+            self.tr("Ramp"),
+            self.tr("Square"),
+            self.tr("Sine"),
+            self.tr("Triangle"),
+            self.tr("Saw Tooth Up"),
+            self.tr("Saw Tooth Down"),
+            self.tr("Spring"),
+            self.tr("Damper"),
+            self.tr("Inertia"),
+            self.tr("Friction"),
+            self.tr("Custom"),
         ]
         effect_color = [
             PyQt6.QtGui.QColorConstants.DarkBlue,
@@ -135,7 +135,7 @@ class EffectsGraphUI(base_ui.WidgetUI, base_ui.CommunicationHandler):
             q_line = PyQt6.QtCharts.QLineSeries()
             q_line.setUseOpenGL(True)
             q_line.setColor(PyQt6.QtGui.QColorConstants.Svg.coral)
-            q_line.setName("Output torque (Y2)")
+            q_line.setName(self.tr("Output torque (Y2)"))
             self.totaltorqe_line = q_line
             self.chart.addSeries(q_line)
             q_line.attachAxis(self.chart_yaxis_output)
@@ -257,7 +257,7 @@ class EffectsGraphUI(base_ui.WidgetUI, base_ui.CommunicationHandler):
             )
 
         except Exception as exception:  # pylint: disable broad-except
-            self.log("Monitor can't parse data: " + str(exception))
+            self.log(self.tr("Monitor can't parse data: ") + str(exception))
 
 
 class EffectsGraphDialog(PyQt6.QtWidgets.QDialog):
@@ -271,7 +271,7 @@ class EffectsGraphDialog(PyQt6.QtWidgets.QDialog):
         self.layout.setContentsMargins(0, 0, 0, 0)
         self.layout.addWidget(self.graph_ui)
         self.setLayout(self.layout)
-        self.setWindowTitle("Effects graphics")
+        self.setWindowTitle(self.tr("Effects graphics"))
     
     def set_max_axes(self,axes):
         self.graph_ui.spinBox_axis.setMaximum(axes)

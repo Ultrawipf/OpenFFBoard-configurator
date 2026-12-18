@@ -67,23 +67,23 @@ class OdriveUI(WidgetUI,CommunicationHandler):
 
     def voltageCb(self,v):
         if not self.connected:
-            self.label_voltage.setText("Not connected")
+            self.label_voltage.setText(self.tr("Not connected"))
             return
         self.label_voltage.setText("{}V".format(v/1000))
 
     def showErrors(self,codes):
         if not self.connected:
-            self.label_errornames.setText("Not connected")
+            self.label_errornames.setText(self.tr("Not connected"))
             return
         errs = []
         if(codes == 0):
-            errs = ["None"]
+            errs = [self.tr("None")]
 
         # for name,i in (self.ODRIVE_ERRORS.items()):
         #     if(codes & i != 0):
         #         errs.append(name)
         if len(errs) == 0:
-            self.label_errornames.setText(str(codes) + "\n(Check error in odrivetool)")
+            self.label_errornames.setText(str(codes) + "\n" + self.tr("(Check error in odrivetool)"))
         else:
             errString = "\n".join(errs)
 
@@ -91,7 +91,7 @@ class OdriveUI(WidgetUI,CommunicationHandler):
 
     def stateCb(self,dat):
         if not self.connected:
-            self.label_state.setText("Not connected")
+            self.label_state.setText(self.tr("Not connected"))
             return
         if(dat < len(self.ODRIVE_STATES)):
             self.label_state.setText(self.ODRIVE_STATES[dat])

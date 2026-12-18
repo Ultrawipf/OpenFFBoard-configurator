@@ -98,7 +98,7 @@ class ProfileUI(base_ui.WidgetUI, base_ui.CommunicationHandler):
 
         def log_save_cb(res):
             """Display the confirmation in log."""
-            self.log("Save in flash: " + str(res))
+            self.log(self.tr("Save in flash: ") + str(res))
             self.save_config_in_profile(self.FLASH_PROFILE_NAME)
             self.set_save_btn(True)
         
@@ -132,7 +132,7 @@ class ProfileUI(base_ui.WidgetUI, base_ui.CommunicationHandler):
         if (profile_name):
             self.select_profile(profile_name)
         self.create_or_update_profile_file()
-        self.log('Profile: profiles list updated')
+        self.log(self.tr('Profile: profiles list updated'))
 
     def load_profile_settings(self):
         """Load the settings for the profile manager in profile.cfg file."""
@@ -156,9 +156,10 @@ class ProfileUI(base_ui.WidgetUI, base_ui.CommunicationHandler):
         if self.profiles['release'] < self.__RELEASE :
             os.rename(self.__PROFILES_FILEPATH, self.__PROFILES_FILEPATH + '.' + str(self.profiles['release']) + '.old')
             self.create_or_update_profile_file(create=True)
-            self.log("Profile: profiles are not compatible, need to redo them")
+            # self.tr() is not available before initialize_ui()
+            self.log(PyQt6.QtCore.QCoreApplication.translate("ProfileUI", "Profile: profiles are not compatible, need to redo them"))
         else:
-            self.log("Profile: profiles loaded")
+            self.log(PyQt6.QtCore.QCoreApplication.translate("ProfileUI", "Profile: profiles loaded"))
         
         if self.ui_initialized:
             self.refresh_combox_list()
@@ -184,8 +185,8 @@ class ProfileUI(base_ui.WidgetUI, base_ui.CommunicationHandler):
                 default_lang = "en_US"
                 
             self.profiles['global']['language'] = default_lang
-            self.log(f"Profile: use {default_lang} as default language")
-            self.log("Profile: profile file created")
+            self.log(PyQt6.QtCore.QCoreApplication.translate("ProfileUI", "Profile: use {} as default language").format(default_lang))
+            self.log(PyQt6.QtCore.QCoreApplication.translate("ProfileUI", "Profile: profile file created"))
 
             # Ensure the parent directory exists
             os.makedirs(get_config_dir_path(self.__PROFILES_FILENAME), exist_ok=True)
@@ -264,7 +265,7 @@ class ProfileUI(base_ui.WidgetUI, base_ui.CommunicationHandler):
             self._read_running_class_and_go_cb(self._write_profile_cb)
             self.profile_selected_event.emit(profilename)
         except OSError:
-            self.log(F"Profile: can't apply profile '{profilename}', connection is closed.")
+            self.log(self.tr("Profile: can't apply profile '{}', connection is closed.").format(profilename))
 
     def save_config_in_profile(self, profile_name: str = ""):
         """Save the current config in the selected profile.
@@ -289,8 +290,7 @@ class ProfileUI(base_ui.WidgetUI, base_ui.CommunicationHandler):
         try:
             self._read_running_class_and_go_cb(self._read_profile_cb)
         except OSError:
-            self.log(F"Profile: can't save the profile '{self._profilename_tosave}'" +
-                    ", connection is closed.")
+            self.log(self.tr("Profile: can't save the profile '{}', connection is closed.").format(self._profilename_tosave))
 
 
     def _read_running_class_and_go_cb(self, call_back):
@@ -441,11 +441,11 @@ class ProfileUI(base_ui.WidgetUI, base_ui.CommunicationHandler):
         if profile_json_entry is not None:
             profile_json_entry["data"] = profile_data
         else:
-            self.log(F"Profile: can't save profile '{profilename}', it doesn't exist")
+            self.log(self.tr("Profile: can't save profile '{}', it doesn't exist").format(profilename))
 
         # store new config in file
         self.create_or_update_profile_file()
-        self.log("Profile: '" + profilename + "' is successfully updated")
+        self.log(self.tr("Profile: '{}' is successfully updated").format(profilename))
         self.select_profile(profilename)
 
     ####################### Call Back for Async Serial Communication #######################
@@ -488,7 +488,7 @@ class ProfileUI(base_ui.WidgetUI, base_ui.CommunicationHandler):
         elif self._profilename_tosave is not False:
             self._save_profile_in_file(self._running_profile, self._profilename_tosave)
         else:
-            self.log("Profiles: profile read from board")
+            self.log(self.tr("Profiles: profile read from board"))
 
     def _write_profile_cb(self, buffer: str):
         # process the incoming buffer
@@ -552,7 +552,7 @@ class ProfileUI(base_ui.WidgetUI, base_ui.CommunicationHandler):
 
         # send message that announce new profile is selected
         self.profile_selected_event.emit(profilename)
-        self.log("Profile: '" + profilename + "' is active")
+        self.log(self.tr("Profile: '{}' is active").format(profilename))
 
 
 class ProfilesDialog(PyQt6.QtWidgets.QDialog):
@@ -651,7 +651,7 @@ class ProfilesManagerUI(base_ui.WidgetUI, base_ui.CommunicationHandler):
         if len(self.selection_model.selection().indexes()) <= 0:
             return
         item_name = self.selection_model.selection().indexes()[0].data()
-        name, status = PyQt6.QtWidgets.QInputDialog.getText(self, "Copy as", "new name")
+        name, status = PyQt6.QtWidgets.QInputDialog.getText(self, self.tr("Copy as"), self.tr("new name"))
         if status and (name != "") and (name not in self.get_profiles_name()):
             profile_json_entry = next(
                 filter(
@@ -672,7 +672,7 @@ class ProfilesManagerUI(base_ui.WidgetUI, base_ui.CommunicationHandler):
             return
         item_name = self.selection_model.selection().indexes()[0].data()
         name, status = PyQt6.QtWidgets.QInputDialog.getText(
-            self, "Copy as", "new name", text=item_name
+            self, self.tr("Copy as"), self.tr("new name"), text=item_name
         )
         if status and (name != "") and (name not in self.get_profiles_name()):
             profile_json_entry = next(

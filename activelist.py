@@ -8,7 +8,7 @@ class ActiveClassModel(QAbstractTableModel):
     def __init__(self):
         super(ActiveClassModel, self).__init__()
         self.items = []
-        self.header = ["Name", "Class","Instance","Class ID","Handler ID"]
+        self.header = [self.tr("Name"), self.tr("Class"),self.tr("Instance"),self.tr("Class ID"),self.tr("Handler ID")]
  
     def data(self, index, role):
         if role == Qt.ItemDataRole.DisplayRole:
@@ -72,7 +72,7 @@ class ActiveClassDialog(PyQt6.QtWidgets.QDialog):
         self.layout.setContentsMargins(0,0,0,0)
         self.layout.addWidget(self.active_class_ui)
         self.setLayout(self.layout)
-        self.setWindowTitle("Active modules")
+        self.setWindowTitle(self.tr("Active modules"))
 
 class ActiveClassUI(WidgetUI, CommunicationHandler):
     def __init__(self, parent = None):

@@ -144,7 +144,7 @@ class FfbUI(WidgetUI,CommunicationHandler):
             self.send_command("main","hidsendspd",0,'!') # get speed
             
         except:
-            self.main.log("Error initializing FFB tab")
+            self.main.log(self.tr("Error initializing FFB tab"))
             return False
         return True
 
@@ -178,7 +178,7 @@ class FfbUI(WidgetUI,CommunicationHandler):
         try:
             self.send_commands("main",["hidrate","ffbactive","cfrate"],0)
         except:
-            self.main.log("Update error")
+            self.main.log(self.tr("Update error"))
     
     # Helper function to sync spinboxes and sliders
     # Should be called by the sliders update event while the spinbox should update the slider directly
@@ -252,7 +252,7 @@ class FfbUI(WidgetUI,CommunicationHandler):
             self.send_command("main","lsbtn",0,'?')
             return
         if(types == None):
-            self.main.log("Error getting buttons")
+            self.main.log(self.tr("Error getting buttons"))
             return
         types = int(types)
         
@@ -304,7 +304,7 @@ class FfbUI(WidgetUI,CommunicationHandler):
             return
         
         if(types == None):
-            self.main.log("Error getting analog")
+            self.main.log(self.tr("Error getting analog"))
             return
 
         types = int(types)
@@ -356,7 +356,7 @@ class FfbUI(WidgetUI,CommunicationHandler):
         buttons = [self.radioButton_reconfilter_0, self.radioButton_reconfilter_1,
                    self.radioButton_reconfilter_2, self.radioButton_reconfilter_3]
         if value < 0 or value >= len(buttons):
-            self.main.log(f"Warning: Received unknown reconstruction filter mode value: {value}")
+            self.main.log(self.tr("Warning: Received unknown reconstruction filter mode value: {}").format(value))
             return
         qtBlockAndCall(buttons[value], buttons[value].setChecked, True)
 
@@ -372,7 +372,7 @@ class FfbUI(WidgetUI,CommunicationHandler):
         
         qOn = True
         if(freq == 500):
-            lbl = "Off"
+            lbl = self.tr("Off")
             qOn = False
             
         self.horizontalSlider_CFq.setEnabled(qOn)

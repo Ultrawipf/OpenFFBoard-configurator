@@ -3,6 +3,7 @@ from PyQt6.QtWidgets import QDialog
 from PyQt6.QtWidgets import QWidget,QGroupBox
 from PyQt6.QtWidgets import QMessageBox,QVBoxLayout,QCheckBox,QButtonGroup,QPushButton,QLabel,QSpinBox,QComboBox
 from PyQt6 import uic
+from PyQt6.QtCore import QCoreApplication
 import main
 from helper import res_path,classlistToIds
 from optionsdialog import OptionsDialog,OptionsDialogGroupBox
@@ -18,7 +19,8 @@ class CanOptionsDialog(OptionsDialog):
         def initUI(self):
             layout = QVBoxLayout()
             self.speedBox = QComboBox()
-            layout.addWidget(QLabel("CAN baud rate:"))
+            # self.tr() does not find translations in nested classes
+            layout.addWidget(QLabel(QCoreApplication.translate("CanOptionsDialog","CAN baud rate:")))
             layout.addWidget(self.speedBox)
             self.get_value_async("can","speed",self.updateSpeedCb,self.instance,typechar='!')
             self.get_value_async("can","speed",self.speedBox.setCurrentIndex,self.instance,typechar='?',conversion=int)
@@ -55,7 +57,8 @@ class I2COptionsDialog(OptionsDialog):
         def initUI(self):
             layout = QVBoxLayout()
             self.speedBox = QComboBox()
-            layout.addWidget(QLabel("I2C baud rate:"))
+            # self.tr() does not find translations in nested classes
+            layout.addWidget(QLabel(QCoreApplication.translate("I2COptionsDialog","I2C baud rate:")))
             layout.addWidget(self.speedBox)
             self.get_value_async("i2c","speed",self.updateSpeedCb,self.instance,typechar='!')
             self.get_value_async("i2c","speed",self.speedBox.setCurrentIndex,self.instance,typechar='?',conversion=int)

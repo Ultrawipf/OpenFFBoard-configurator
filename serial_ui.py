@@ -131,12 +131,12 @@ class SerialChooser(base_ui.WidgetUI, base_ui.CommunicationHandler):
         self.select_port(self.comboBox_port.currentIndex())
 
         if not self._serial.isOpen() and self._port is not None:
-            self.main.log("Connecting...")
+            self.main.log(self.tr("Connecting..."))
             self._serial.setPort(self._port)
             self._serial.setBaudRate(115200)
             self._serial.open(PyQt6.QtCore.QIODevice.OpenModeFlag.ReadWrite)
             if not self._serial.isOpen():
-                self.main.log("Can not open port")
+                self.main.log(self.tr("Can not open port"))
             else:
                 # Discard whatever the OS buffered before we started listening
                 self._serial.clear(PyQt6.QtSerialPort.QSerialPort.Direction.AllDirections)
@@ -148,7 +148,7 @@ class SerialChooser(base_ui.WidgetUI, base_ui.CommunicationHandler):
         if error in (errors.NoError, errors.NotOpenError) or self._closing:
             return
 
-        self.main.log("Serial error: " + self._serial.errorString())
+        self.main.log(self.tr("Serial error: ") + self._serial.errorString())
         if error in (errors.ResourceError, errors.DeviceNotFoundError, errors.PermissionError) and self._serial.isOpen():
             self._closing = True
             self.main.reset_port(immediate=True)
@@ -181,9 +181,9 @@ class SerialChooser(base_ui.WidgetUI, base_ui.CommunicationHandler):
             name = port.portName() + " : " + port.description()
 
             if supported_vid_pid and not name.startswith("cu."):
-                name += " (FFBoard device)"
+                name += " " + self.tr("(FFBoard device)")
             else:
-                name += " (Unsupported device)"
+                name += " " + self.tr("(Unsupported device)")
             self.comboBox_port.addItem(name)
 
             if supported_vid_pid and not name.startswith("cu."):
@@ -238,7 +238,7 @@ class SerialChooser(base_ui.WidgetUI, base_ui.CommunicationHandler):
             self.comboBox_main, self._class_ids, self._classes, self.main_id
         )
 
-        self.main.log("Detected mode: " + self.comboBox_main.currentText())
+        self.main.log(self.tr("Detected mode: ") + self.comboBox_main.currentText())
         self.main.update_tabs()
 
     def get_main_classes(self):
@@ -261,7 +261,7 @@ class SerialChooser(base_ui.WidgetUI, base_ui.CommunicationHandler):
         self.main.reconnect()
         msg = PyQt6.QtWidgets.QMessageBox(
             PyQt6.QtWidgets.QMessageBox.Icon.Information,
-            "Main class changed",
-            "Chip is rebooting. Please reconnect.",
+            self.tr("Main class changed"),
+            self.tr("Chip is rebooting. Please reconnect."),
         )
         msg.exec()

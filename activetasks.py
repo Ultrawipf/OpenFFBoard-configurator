@@ -9,7 +9,7 @@ class ActiveTaskModel(QAbstractTableModel):
     def __init__(self):
         super(ActiveTaskModel, self).__init__()
         self.items = []
-        self.header = ["Name","CPU %","State","Prio","Stack","Num"]
+        self.header = [self.tr("Name"),self.tr("CPU %"),self.tr("State"),self.tr("Prio"),self.tr("Stack"),self.tr("Num")]
  
     def data(self, index, role):
         if role == Qt.ItemDataRole.DisplayRole:
@@ -74,7 +74,7 @@ class ActiveTaskDialog(PyQt6.QtWidgets.QDialog):
         self.layout.setContentsMargins(0,0,0,0)
         self.layout.addWidget(self.active_class_ui)
         self.setLayout(self.layout)
-        self.setWindowTitle("Active threads")
+        self.setWindowTitle(self.tr("Active threads"))
 
     def set_taskstats_enabled(self,enabled):
         self.active_class_ui.taskstats_enabled = enabled
